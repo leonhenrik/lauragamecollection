@@ -85,6 +85,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .charades-card { color: #fff7eb; background: #c48346; cursor: pointer; }
 .most-likely-card { color: #fff4f3; background: #b56878; cursor: pointer; }
 .secret-fascists-card { color: #fff6ec; background: #784b4b; cursor: pointer; }
+.mystery-card { color: #f7f0e2; background: #44445e; cursor: pointer; }
 .card-top { position: relative; z-index: 1; }
 .card-label { padding: 8px 10px; border: 1px solid rgba(255,255,255,.48); border-radius: 30px; font-size: 9px; }
 .card-art { position: absolute; inset: 62px 0 105px; display: grid; place-items: center; pointer-events: none; }
@@ -107,6 +108,8 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .artist-art { color: #e4f2e7; transform: rotate(-20deg); }
 .charades-art, .most-likely-art { color: rgba(255,255,255,.8); transform: rotate(-15deg); }
 .secret-fascists-art { color: #f3e5d7; transform: rotate(-12deg); }
+.mystery-art { color: #ede3d2; transform: rotate(-12deg); }
+.mystery-mark { font-family: Outfit, sans-serif; font-size: 180px; font-weight: 700; line-height: 1; }
 .ballot-mark { position: relative; width: 120px; height: 150px; border: 7px solid currentColor; border-radius: 12px; }
 .ballot-mark::before, .ballot-mark::after { content: ''; position: absolute; left: 23px; width: 62px; height: 6px; border-radius: 3px; background: currentColor; }
 .ballot-mark::before { top: 82px; }
@@ -170,6 +173,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .theme-charades { --deal-color: #c48346; --deal-pale: #fff1d9; --deal-dark: #533a29; --deal-accent: #f5cf9f; --deal-pill: #f6e8d8; --deal-pill-text: #9c6030; }
 .theme-mostLikely { --deal-color: #b56878; --deal-pale: #ffeaed; --deal-dark: #51343c; --deal-accent: #f0bec8; --deal-pill: #f6e5e9; --deal-pill-text: #9a5263; }
 .theme-secretFascists { --deal-color: #784b4b; --deal-pale: #f3e5d7; --deal-dark: #342d2c; --deal-accent: #cf9a80; --deal-pill: #efe3dd; --deal-pill-text: #784b4b; }
+.theme-mystery { --deal-color: #44445e; --deal-pale: #ede3d2; --deal-dark: #2e2e40; --deal-accent: #c9b8de; --deal-pill: #eae8f0; --deal-pill-text: #55516c; }
 .deal-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px 0; }
 .player-pill { color: var(--deal-pill-text, #e7744c); background: var(--deal-pill, #fbe8de); padding: 9px 13px; border-radius: 30px; }
 .deal-content h1, .timer-content h1 { margin-top: 17px; text-align: center; font-size: 34px; line-height: 1.1; }
@@ -293,6 +297,19 @@ button.sf-policy:active { transform: scale(.97); }
 .sf-actions { margin-top: auto; padding-top: 30px; }
 .sf-role-list { margin-top: 12px; border-top: 1px solid #e8e8e1; }
 .sf-role-list div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e8e8e1; font-size: 13px; }
+.mm-names { display: grid; gap: 14px; margin-top: 24px; }
+.mm-names label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
+.mm-error { min-height: 18px; margin-top: 10px; color: #9c503a; font-size: 12px; }
+.mm-loading { margin-top: 28px; color: #55516c; }
+.mm-panel { width: 100%; margin-top: 16px; padding: 18px; border-radius: 16px; background: #eae8f0; color: #44445e; }
+.mm-panel span { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.mm-panel p { margin-top: 8px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.mm-dossier { width: 100%; }
+.mm-roster { margin-top: 22px; color: #62635d; font-size: 12px; line-height: 1.5; }
+.mm-roster summary { color: #292a27; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
+.mm-roster p { margin-top: 10px; }
+.mm-roster div { display: flex; flex-direction: column; gap: 3px; padding: 10px 0; border-bottom: 1px solid #e8e8e1; overflow-wrap: anywhere; }
+.mm-clock { margin: 30px 0 10px; color: #44445e; font-family: Outfit, sans-serif; font-size: 48px; font-weight: 700; }
 
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-height: 740px) {

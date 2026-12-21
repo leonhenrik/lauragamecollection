@@ -23,7 +23,8 @@ const games = {
   artist: { title: 'Fake Artist', role: 'Fake artist', rolePlural: 'Fake artists', countKey: 'fakeArtists', description: 'Draw together, one line at a time. One player is drawing without knowing the word.' },
   charades: { title: 'Charades', description: 'Take turns acting out a secret prompt while everyone else guesses.' },
   mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' },
-  secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' }
+  secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' },
+  mystery: { title: 'The Last Guest', description: 'Uncover a murderer hiding among the guests. For 4–10 players.' }
 };
 
 const minPlayers = 3;
@@ -31,6 +32,7 @@ const maxPlayers = 12;
 const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, secretFascistsCount: null, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0] };
 const customCategories = new Map();
 let secretFascistsUI;
+let mysteryUI;
 const state = { screen: 'home', game: 'spy', roles: [], player: 0, dealPhase: 'ready', dealTimeout: null, finalHandoff: false, eliminated: [], selected: null, drawingTurn: 0, strokes: [], drawingObserver: null, artistRevealed: false, promptDeck: [], prompt: '', promptPhase: 'ready', endTime: 0, remaining: 0, timer: null, audio: null, audioError: false, finished: false };
 const drawingColors = ['#d34836', '#2473b4', '#248356', '#9d4db1', '#dc8126', '#1d9898', '#c84477', '#5552aa', '#827021', '#873f2d', '#496e95', '#323434'];
 
@@ -145,7 +147,7 @@ function home() {
       </div>
     </header>
     <div class="home-stage">
-    <div class="section-heading"><h2>Pick your game</h2><span>01 / 07</span></div>
+    <div class="section-heading"><h2>Pick your game</h2><span>01 / 08</span></div>
     <div class="carousel" aria-label="Games">
       <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Play Spy">
         <div class="card-top"><span class="card-label">The party favourite</span></div>
@@ -181,6 +183,11 @@ function home() {
         <div class="card-top"><span class="card-label">Trust is on the ballot</span></div>
         ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
         <div class="card-bottom"><div><h3>Secret Fascists</h3><p>Choose carefully. Trust no one.</p></div></div>
+      </button>
+      <button class="game-card mystery-card" data-action="setup" data-game="mystery" aria-label="Play The Last Guest">
+        <div class="card-top"><span class="card-label">A murder mystery</span></div>
+        ${menuArtwork('mystery', '<span class="mystery-mark">?</span>')}
+        <div class="card-bottom"><div><h3>The Last Guest</h3><p>Everyone has a secret.</p></div></div>
       </button>
     </div>
     <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Swipe to explore &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
@@ -249,7 +256,9 @@ function setup() {
   state.screen = 'setup';
   const game = games[state.game];
   const count = settings[game.countKey];
-  const validPlayerCount = state.game !== 'secretFascists' || (settings.players >= 5 && settings.players <= 10);
+  const validPlayerCount = state.game === 'secretFascists' ? settings.players >= 5 && settings.players <= 10 :
+    state.game === 'mystery' ? settings.players >= 4 && settings.players <= 10 : true;
+  const invalidMessage = state.game === 'mystery' ? 'The Last Guest needs 4–10 players.' : 'Secret Fascists needs 5–10 players.';
   const fascists = secretFascistsCount();
   app.innerHTML = `<main class="app-shell"><div class="screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
@@ -262,10 +271,11 @@ function setup() {
       <div class="option-section"><span class="setting-name">Game length</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} min</button>`).join('')}</div></div>
       <div class="option-section"><span class="setting-name">Category</span><div class="options">${[...Object.keys(categories), ...customCategories.keys()].map(name => `<button class="option ${settings.category === name ? 'selected' : ''}" data-action="category" data-value="${escapeHtml(name)}" aria-pressed="${settings.category === name}">${escapeHtml(name)}</button>`).join('')}<button class="option category-add" data-action="add-category" aria-label="Add a category">+</button></div></div>` : ''}
       ${state.game === 'artist' ? `<div class="option-section"><span class="setting-name">Draw on</span><div class="options">${[['paper', 'Paper'], ['phone', 'Phone']].map(([value, name]) => `<button class="option ${settings.drawingMode === value ? 'selected' : ''}" data-action="drawing-mode" data-value="${value}" aria-pressed="${settings.drawingMode === value}">${name}</button>`).join('')}</div></div>` : ''}
+      ${state.game === 'mystery' ? `<div class="sf-setup-note">Choose a setting and enter names next. Gemini creates the atmosphere and characters; the app controls the solution and evidence. Requires internet and the Vercel API.</div>` : ''}
       ${state.game === 'secretFascists' ? `<div class="sf-setup-note">Choose 5–10 players and agree on player numbers in clockwise order. The Leader is on the Fascist team. Liberals win with five Liberal policies or by eliminating the Leader. Fascists win with six Fascist policies, or if the Leader is elected Chancellor after three Fascist policies.</div>
       <details class="sf-rules"><summary>How to play</summary><p>Pass the phone privately to reveal roles. Fascists know the Leader and each other; the Leader knows their ally only with 5–6 players.</p><p>The President nominates an eligible Chancellor. Everyone still playing votes simultaneously; enter the number of yes votes. After three rejected governments, the top policy is enacted automatically and term limits reset.</p><p>An elected President privately discards one of three policies. The Chancellor privately enacts one of the remaining two. The phone announces the result and guides any presidential action. With five Fascist policies, the Chancellor may request a veto.</p></details>` : ''}
     </div>
-    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${validPlayerCount ? "You'll pass the phone to each player next." : 'Secret Fascists needs 5–10 players.'}</p></div>
+    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${validPlayerCount ? "You'll pass the phone to each player next." : invalidMessage}</p></div>
   </div></main>`;
   initPlayerWheel(() => {
     if (game.countKey && state.game !== 'artist') {
@@ -279,9 +289,11 @@ function setup() {
       app.querySelector('[data-action="fascists-minus"]').disabled = fascists <= 1;
       app.querySelector('[data-action="fascists-plus"]').disabled = fascists >= Math.floor((settings.players - 1) / 2);
       app.querySelector('[data-action="fascists-minus"]').parentElement.querySelector('output').textContent = fascists;
-      const valid = settings.players >= 5 && settings.players <= 10;
+    }
+    if (state.game === 'secretFascists' || state.game === 'mystery') {
+      const valid = settings.players >= (state.game === 'mystery' ? 4 : 5) && settings.players <= 10;
       app.querySelector('[data-action="start"]').disabled = !valid;
-      app.querySelector('.settings-action .helper').textContent = valid ? "You'll pass the phone to each player next." : 'Secret Fascists needs 5–10 players.';
+      app.querySelector('.settings-action .helper').textContent = valid ? "You'll pass the phone to each player next." : invalidMessage;
     }
   });
 }
@@ -353,6 +365,13 @@ function addCategory() {
 }
 
 function startGame() {
+  if (state.game === 'mystery') {
+    if (settings.players < 4 || settings.players > 10) throw new Error('The Last Guest requires 4 to 10 players.');
+    state.screen = 'mystery';
+    mysteryUI = createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { mysteryUI = null; home(); } });
+    mysteryUI.start(settings.players);
+    return;
+  }
   if (state.game === 'secretFascists') {
     if (settings.players < 5 || settings.players > 10) throw new Error('Secret Fascists requires 5 to 10 players.');
     state.screen = 'secret-fascists';
@@ -416,7 +435,8 @@ function gameLogo() {
     artist: artwork('artist'),
     charades: artwork('sparkle'),
     mostLikely: artwork('arrow'),
-    secretFascists: artwork('sparkle')
+    secretFascists: artwork('sparkle'),
+    mystery: '<span class="mini-question">?</span>'
   };
   return logos[state.game];
 }
@@ -781,6 +801,7 @@ app.addEventListener('click', event => {
   if (!button) return;
   const action = button.dataset.action;
   if (action.startsWith('sf-') && state.screen === 'secret-fascists') { secretFascistsUI.handle(action, button); }
+  else if (action.startsWith('mm-') && state.screen === 'mystery') { mysteryUI.handle(action, button); }
   else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
   else if (action === 'fascists-minus') { settings.secretFascistsCount = Math.max(1, secretFascistsCount() - 1); setup(); }
@@ -821,6 +842,8 @@ app.addEventListener('click', event => {
 document.addEventListener('visibilitychange', () => {
   if (state.screen === 'secret-fascists' && document.hidden) {
     secretFascistsUI.hidePrivate();
+  } else if (state.screen === 'mystery' && document.hidden) {
+    mysteryUI.hidePrivate();
   } else if (state.screen === 'deal') {
     if (document.hidden && state.dealPhase === 'closing') beginHandoff();
     else if (document.hidden && state.dealPhase === 'passing') clearTimeout(state.dealTimeout);

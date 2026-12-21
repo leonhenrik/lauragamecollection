@@ -31,6 +31,14 @@ The other games and built-in categories work without the API. Custom generation 
 
 Authenticated users can call the endpoint and incur Gemini charges. If your Vercel plan supports additional rate-limit rules, consider one for `/api/generate-category` to control usage. Hobby projects are limited to one rate-limit rule; use it for the login.
 
+## The Last Guest
+
+Play with 4–10 players. Choose a setting, enter distinct player names, and create a mystery. The setting and player count are sent to Gemini; player names are not. Generation requires internet, the Vercel API, and `GEMINI_API_KEY`. If generation fails, the game reports the error and lets you retry.
+
+Read the introduction and pass the phone privately for role cards and dossiers. Each player receives a character, a secret, and a private witness clue. Innocent players must not invent case facts, but can keep secrets or refuse to answer; the murderer may lie. Introduce yourselves, then investigate three records in any order. After each discovery, choose a player to question for one minute. Finally, pass the phone around for private votes. The investigators win only if the murderer receives the most votes outright; a tie or another player receiving the most votes means the murderer escapes.
+
+The app assigns the murderer and unique combinations of identifiers, and the three official clues identify exactly one registered guest regardless of investigation order. At least two guests match any two clues, so every record matters. Gemini provides the setting, character flavor, secrets, and scene descriptions, but those are not evidence and can contain inconsistencies; use the app's guest register and official clues as authoritative. The case and votes live only in memory and are lost on reload. Anyone with access to the device or browser developer tools could inspect the hidden roles.
+
 ## Editing the word lists
 
 Edit `game-data.js` to add or replace the lists. Keep the surrounding brackets, quotes, and commas:
