@@ -35,15 +35,26 @@ module.exports = async function generateMystery(request, response) {
   };
 
   try {
-    const result = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `Create colorful, concise, non-graphic fictional atmosphere for a party murder mystery in the setting ${JSON.stringify(setting)}. Return exactly ${players} distinct characters and exactly 9 short scene descriptions in order. Each character has an occupation, relationship to the victim, a possible motive (a reason for tension, not a confession), and an embarrassing secret unrelated to the murder. The scene descriptions are pure sensory atmosphere, not clues. Do not invent suspects, murderer, alibis, crime details, evidence, timelines, identities, or refer to any guest's appearance or whereabouts. The game's separate evidence engine supplies all case facts. Keep title and victim under 50 characters, occupations under 60 characters, and all other fields under 160 characters.` }] }],
-        generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema }
-      }),
-      signal: AbortSignal.timeout(45000)
+    const requestBody = JSON.stringify({
+      contents: [{ parts: [{ text: `Create colorful, concise, non-graphic fictional atmosphere for a party murder mystery in the setting ${JSON.stringify(setting)}. Return exactly ${players} distinct characters and exactly 9 short scene descriptions in order. Each character has an occupation, relationship to the victim, a possible motive (a reason for tension, not a confession), and an embarrassing secret unrelated to the murder. The scene descriptions are pure sensory atmosphere, not clues. Do not invent suspects, murderer, alibis, crime details, evidence, timelines, identities, or refer to any guest's appearance or whereabouts. The game's separate evidence engine supplies all case facts. Keep title and victim under 50 characters, occupations under 60 characters, and all other fields under 160 characters.` }] }],
+            generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema }
     });
+
+          // Gemini often answers 503 under high demand, so retry briefly and then fall back to another model.
+          const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+          const signal = AbortSignal.timeout(45000);
+          let result;
+          for (let attempt = 0; attempt < models.length; attempt++) {
+            if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+            result = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${models[attempt]}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+              body: requestBody,
+              signal
+            });
+            if (result.ok || ![500, 503, 504].includes(result.status)) break;
+            console.error(`Mystery generation attempt ${attempt + 1} failed with status ${result.status}.`);
+          }
     if (!result.ok) {
       console.error(`Mystery generation failed with status ${result.status}.`);
       return response.status(502).json({ error: result.status === 429 ? 'Gemini is at its request limit. Try again later.' : 'Could not generate the mystery. Please try again.' });
