@@ -24,7 +24,7 @@ const games = {
   charades: { title: 'Charades', description: 'Take turns acting out a secret prompt while everyone else guesses.' },
   mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' },
   secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' },
-  mystery: { title: 'The Last Guest', description: 'Uncover a murderer hiding among the guests. For 4–10 players.' },
+  mystery: { title: 'Murder Mystery', description: 'Uncover a murderer hiding among the guests. For 4–10 players.' },
   dice: { title: 'Dices', description: 'Roll the dice, then choose which ones to throw again.' }
 };
 
@@ -214,10 +214,10 @@ function home() {
         ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
         <div class="card-bottom"><div><h3>Secret Fascists</h3><p>Choose carefully. Trust no one.</p></div></div>
       </button>
-      <button class="game-card mystery-card" data-action="setup" data-game="mystery" aria-label="Play The Last Guest">
+      <button class="game-card mystery-card" data-action="setup" data-game="mystery" aria-label="Play Murder Mystery">
         <div class="card-top"><span class="card-label">A murder mystery</span></div>
         ${menuArtwork('mystery', '<span class="mystery-mark">?</span>')}
-        <div class="card-bottom"><div><h3>The Last Guest</h3><p>Everyone has a secret.</p></div></div>
+        <div class="card-bottom"><div><h3>Murder Mystery</h3><p>Everyone has a secret.</p></div></div>
       </button>
       <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Play Dices">
         <div class="card-top"><span class="card-label">Roll with it</span></div>
@@ -293,7 +293,7 @@ function setup() {
   const count = settings[game.countKey];
   const validPlayerCount = state.game === 'secretFascists' ? settings.players >= 5 && settings.players <= 10 :
     state.game === 'mystery' ? settings.players >= 4 && settings.players <= 10 : true;
-  const invalidMessage = state.game === 'mystery' ? 'The Last Guest needs 4–10 players.' : 'Secret Fascists needs 5–10 players.';
+  const invalidMessage = state.game === 'mystery' ? 'Murder Mystery needs 4–10 players.' : 'Secret Fascists needs 5–10 players.';
   const fascists = secretFascistsCount();
   app.innerHTML = `<main class="app-shell"><div class="screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
@@ -521,7 +521,7 @@ function startGame() {
     return;
   }
   if (state.game === 'mystery') {
-    if (settings.players < 4 || settings.players > 10) throw new Error('The Last Guest requires 4 to 10 players.');
+    if (settings.players < 4 || settings.players > 10) throw new Error('Murder Mystery requires 4 to 10 players.');
     state.screen = 'mystery';
     mysteryUI = createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { mysteryUI = null; home(); } });
     mysteryUI.start(settings.players);

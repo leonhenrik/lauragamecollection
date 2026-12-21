@@ -51,7 +51,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
           <p class="mm-loading" role="status">Creating the mystery...</p><div class="sf-actions">${button('cancel', 'Cancel', true)}</div>`;
         break;
       case 'intro':
-        content = `${heading('The Last Guest', game.story.title, `${game.story.victim} has been found murdered in a secluded spot. The culprit wore a disguise; three records captured different identifying details.`)}
+        content = `${heading('Murder Mystery', game.story.title, `${game.story.victim} has been found murdered in a secluded spot. The culprit wore a disguise; three records captured different identifying details.`)}
           ${panel('Location', game.setting)}
           ${panel('The scene', game.story.atmosphere)}
           ${panel('How to play', 'Introduce your characters and discuss. Innocent guests must not invent case facts, but may keep secrets or refuse to answer. The murderer may lie. The guest register and official evidence are always reliable; character flavor is not evidence. Guest identifiers were checked and could not be exchanged.')}
@@ -136,7 +136,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
         throw new Error(`Unknown mystery phase: ${game.phase}`);
     }
 
-    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-mystery">${topbar('THE LAST GUEST', 'mm-exit')}${content}</div></main>`;
+    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-mystery">${topbar('MURDER MYSTERY', 'mm-exit')}${content}</div></main>`;
     const spotlight = app.querySelector('#mm-spotlight');
     if (spotlight) spotlight.addEventListener('change', () => {
       app.querySelector('[data-action="mm-spotlight"]').disabled = spotlight.value === '';
@@ -155,7 +155,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
   }
 
   function start(count, setting = '') {
-    if (!Number.isInteger(count) || count < 4 || count > 10) throw new Error('The Last Guest requires 4 to 10 players.');
+    if (!Number.isInteger(count) || count < 4 || count > 10) throw new Error('Murder Mystery requires 4 to 10 players.');
     finishTimer();
     clearTimeout(closeTimer);
     game = { phase: 'setup', count, names: Array(count).fill(''), setting, error: '', player: 0, clues: [], votes: [], selected: null };
