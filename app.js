@@ -72,7 +72,7 @@ function home() {
   stopDrawingObserver();
   state.screen = 'home';
   app.innerHTML = `<main class="app-shell"><div class="screen home">
-    <header class="home-header"><div class="brand"><span class="brand-mark">${artwork('star')}</span> Laura's Games</div></header>
+    <header class="home-header"><div class="brand">Laura's Games</div></header>
     <div class="home-stage">
     <div class="section-heading"><h2>Pick your game</h2><span>01 / 06</span></div>
     <div class="carousel" aria-label="Games">
