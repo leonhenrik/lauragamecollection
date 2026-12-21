@@ -39,11 +39,10 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
     let content;
     switch (game.phase) {
       case 'setup':
-        content = `${heading('A new case', 'Meet the guests.', 'Enter the players in the order you will pass the phone. Only the location and player count are sent to Gemini.')}
+        content = `${heading('A new case', 'Set the scene.', 'Choose a location. Each player will enter their name privately when the phone reaches them.')}
           <label class="sf-vote-label" for="mm-setting">Location</label>
           <input class="sf-name-input mm-setting" id="mm-setting" maxlength="80" autocomplete="off" value="${escapeHtml(game.setting)}" placeholder="e.g. A snowed-in hotel" aria-describedby="mm-setting-note">
           <p class="sf-note" id="mm-setting-note">The location is sent to Gemini, so don't include private information.</p>
-          <div class="mm-names">${game.names.map((name, index) => `<label>Player ${index + 1}<input class="sf-name-input" data-mm-name="${index}" maxlength="24" autocomplete="off" value="${escapeHtml(name)}" placeholder="Enter a name"></label>`).join('')}</div>
           <p class="mm-error" role="status" aria-live="polite">${escapeHtml(game.error || '')}</p>
           <div class="sf-actions">${button('generate', 'Create the mystery')}</div>`;
         break;
@@ -56,14 +55,17 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
           ${panel('Location', game.setting)}
           ${panel('The scene', game.story.atmosphere)}
           ${panel('How to play', 'Introduce your characters and discuss. Innocent guests must not invent case facts, but may keep secrets or refuse to answer. The murderer may lie. The guest register and official evidence are always reliable; character flavor is not evidence. Guest identifiers were checked and could not be exchanged.')}
-          ${roster()}<div class="sf-actions">${button('begin-roles', 'Pass out the roles')}</div>`;
+          <div class="sf-actions">${button('begin-roles', 'Pass out the roles')}</div>`;
         break;
       case 'role-pass':
       case 'role-reveal': {
         const player = game.player;
         const character = game.story.characters[player];
         const murderer = player === game.murderer;
-        content = `<div class="sf-role-content"><div class="player-pill">${escapeHtml(game.names[player])} only</div><h1>Your eyes only.</h1><p>Pass the phone privately. Tap the card and read your character details below.</p>
+        content = `<div class="sf-role-content"><div class="player-pill">${escapeHtml(game.names[player] || `Player ${player + 1}`)} only</div><h1>Your eyes only.</h1><p>Enter your name, then tap the card and read your character details privately.</p>
+          <label class="sf-name-label" for="mm-player-name">Your name</label>
+          <input class="sf-name-input" id="mm-player-name" maxlength="24" autocomplete="off" value="${escapeHtml(game.names[player])}" placeholder="Enter your name" aria-describedby="mm-name-error">
+          <p class="sf-name-error" id="mm-name-error" role="status" aria-live="polite"></p>
           ${flipCard({ action: 'mm-role-flip', label: 'Your role', text: murderer ? 'The murderer' : 'Innocent', hint: murderer ? 'Blend in. You may lie.' : 'Find the murderer. You may keep secrets.', extraClass: 'sf-role-flip' })}
           <div class="mm-dossier" hidden>
             <div class="mm-role-summary"><span>Your role</span><strong>${murderer ? 'The murderer' : 'Innocent'}</strong><p>${murderer ? 'Blend in. You may lie.' : 'Find the murderer. You may keep secrets, but do not invent facts.'}</p></div>
@@ -152,33 +154,21 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
     }
   }
 
-  function start(count, names = [], setting = '') {
+  function start(count, setting = '') {
     if (!Number.isInteger(count) || count < 4 || count > 10) throw new Error('The Last Guest requires 4 to 10 players.');
     finishTimer();
     clearTimeout(closeTimer);
-    game = { phase: 'setup', count, names: Array.from({ length: count }, (_, index) => names[index] || ''), setting, error: '', player: 0, clues: [], votes: [], selected: null };
+    game = { phase: 'setup', count, names: Array(count).fill(''), setting, error: '', player: 0, clues: [], votes: [], selected: null };
     render();
   }
 
   async function generate() {
-    game.names = [...app.querySelectorAll('[data-mm-name]')].map(input => input.value.trim());
     game.setting = app.querySelector('#mm-setting').value.trim();
     if (!game.setting || game.setting.length > 80 || /[\u0000-\u001f\u007f]/.test(game.setting)) {
       game.error = 'Enter a location of up to 80 characters.';
       render();
       return;
     }
-    if (game.names.some(name => !name || name.length > 24 || /[\u0000-\u001f\u007f]/.test(name))) {
-      game.error = 'Enter a name of up to 24 characters for every player.';
-      render();
-      return;
-    }
-    if (new Set(game.names.map(name => name.toLowerCase())).size !== game.count) {
-      game.error = 'Each player needs a different name.';
-      render();
-      return;
-    }
-
     game.error = '';
     game.phase = 'loading';
     render();
@@ -242,10 +232,27 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
       return;
     }
     if (action === 'mm-generate') { generate(); return; }
-    if (action === 'mm-restart') { start(game.count, game.names, game.setting); return; }
+    if (action === 'mm-restart') { start(game.count, game.setting); return; }
     if (action === 'mm-begin-roles') { game.player = 0; game.phase = 'role-pass'; }
     else if (action === 'mm-role-flip' || action === 'mm-role-hide') {
       if (action === 'mm-role-flip' && game.phase === 'role-pass') {
+        const input = app.querySelector('#mm-player-name');
+        const error = app.querySelector('#mm-name-error');
+        const name = input.value.trim();
+        if (!name || name.length > 24 || /[\u0000-\u001f\u007f]/.test(name)) {
+          error.textContent = 'Enter a name of up to 24 characters.';
+          input.focus();
+          return;
+        }
+        if (game.names.some((existing, player) => player !== game.player && existing.toLowerCase() === name.toLowerCase())) {
+          error.textContent = 'That name is already taken. Choose a different name.';
+          input.focus();
+          return;
+        }
+        game.names[game.player] = name;
+        app.querySelector('.sf-role-content .player-pill').textContent = `${name} only`;
+        input.disabled = true;
+        error.textContent = '';
         game.phase = 'role-reveal';
         setFlipVisibility(element, true, `Hide your role card. Your role: ${game.player === game.murderer ? 'the murderer' : 'innocent'}.`);
         app.querySelector('.mm-dossier').hidden = false;
