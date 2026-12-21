@@ -48,7 +48,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
           <div class="sf-actions">${button('generate', 'Create the mystery')}</div>`;
         break;
       case 'loading':
-        content = `${heading('Preparing your case', 'The plot thickens.', 'Gemini is creating your characters and setting. This may take a moment.')}
+        content = `${heading('Preparing your case', 'The plot thickens.', 'We are creating your characters and setting. This may take a moment.')}
           <p class="mm-loading" role="status">Creating the mystery...</p><div class="sf-actions">${button('cancel', 'Cancel', true)}</div>`;
         break;
       case 'intro':
