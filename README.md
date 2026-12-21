@@ -41,3 +41,13 @@ For both games, each player gives a one-word clue associated with their word. Di
 In Fake Artist, one player doesn't receive the randomly chosen word. Choose paper or phone in the settings, then each player adds one line to a shared drawing in two rounds. On the phone, each player has a color and can undo their current line. After drawing, vote once. If the fake artist is caught, they get one guess at the word: a correct guess wins them the game; otherwise the artists win. If the group votes for someone else, the fake artist wins.
 
 In Charades, pass the phone to each player to privately reveal and hide their prompt, then act it out without talking while everyone guesses. In Most Likely To, each player reads a question aloud and everyone points to their pick before passing the phone on. Both games continue until you choose to end them; prompts are shuffled and reused only after the list is exhausted.
+
+## Secret Fascists
+
+Play with 5–10 players seated in player-number order. Pass the phone privately to reveal each role. Fascists know each other and the Leader; the Leader knows their ally only in games of 5–6. The Leader is on the Fascist team.
+
+The President nominates an eligible Chancellor. All active players vote simultaneously away from the phone; enter the number of yes votes. More than half are needed. The last elected Chancellor cannot be nominated, and neither can the last President while more than five players remain. Three rejected governments automatically enact the next policy and clear term limits; an automatically enacted policy grants no power.
+
+After an election, the President privately discards one of three policies. Pass the phone face down to the Chancellor, who privately chooses one of the remaining two to enact. The phone announces the policy and guides any presidential power. Investigations reveal party membership only; a special election resumes the original order afterward; eliminated players no longer participate. After five Fascist policies the Chancellor can request a veto; the President accepts or rejects it.
+
+Liberals win by enacting five Liberal policies or eliminating the Leader. Fascists win by enacting six Fascist policies or electing the Leader Chancellor after at least three Fascist policies. The phone tracks the deck, board, powers, and win conditions. The game is kept in memory and is lost if the page is reloaded.

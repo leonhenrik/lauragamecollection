@@ -22,13 +22,15 @@ const games = {
   undercover: { title: 'Undercover', role: 'Undercover', rolePlural: 'Undercover players', countKey: 'undercover', description: 'Everyone gets a word, but some players get a different one. Find the odd ones out.' },
   artist: { title: 'Fake Artist', role: 'Fake artist', rolePlural: 'Fake artists', countKey: 'fakeArtists', description: 'Draw together, one line at a time. One player is drawing without knowing the word.' },
   charades: { title: 'Charades', description: 'Take turns acting out a secret prompt while everyone else guesses.' },
-  mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' }
+  mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' },
+  secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' }
 };
 
 const minPlayers = 3;
 const maxPlayers = 12;
 const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0] };
 const customCategories = new Map();
+let secretFascistsUI;
 const state = { screen: 'home', game: 'spy', roles: [], player: 0, dealPhase: 'ready', dealTimeout: null, finalHandoff: false, eliminated: [], selected: null, drawingTurn: 0, strokes: [], drawingObserver: null, artistRevealed: false, promptDeck: [], prompt: '', promptPhase: 'ready', endTime: 0, remaining: 0, timer: null, audio: null, audioError: false, finished: false };
 const drawingColors = ['#d34836', '#2473b4', '#248356', '#9d4db1', '#dc8126', '#1d9898', '#c84477', '#5552aa', '#827021', '#873f2d', '#496e95', '#323434'];
 
@@ -84,7 +86,7 @@ function home() {
     <header class="home-header">
       <div class="brand">Laura's Games</div>
       <div class="home-players">
-        <div class="home-players-label"><span>Players</span><small>Swipe to set</small></div>
+        <div class="home-players-label"><span>Players</span></div>
         <div class="player-wheel-frame">
           <div class="player-wheel" role="spinbutton" tabindex="0" aria-label="Number of players" aria-valuemin="${minPlayers}" aria-valuemax="${maxPlayers}" aria-valuenow="${settings.players}">
             ${Array.from({ length: maxPlayers - minPlayers + 1 }, (_, index) => `<div class="player-wheel-item" data-player-value="${index + minPlayers}" aria-hidden="true">${index + minPlayers}</div>`).join('')}
@@ -93,7 +95,7 @@ function home() {
       </div>
     </header>
     <div class="home-stage">
-    <div class="section-heading"><h2>Pick your game</h2><span>01 / 06</span></div>
+    <div class="section-heading"><h2>Pick your game</h2><span>01 / 07</span></div>
     <div class="carousel" aria-label="Games">
       <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Play Spy">
         <div class="card-top"><span class="card-label">The party favourite</span></div>
@@ -125,8 +127,13 @@ function home() {
         ${menuArtwork('most-likely', artwork('arrow'))}
         <div class="card-bottom"><div><h3>Most Likely To</h3><p>We all know someone.</p></div></div>
       </button>
+      <button class="game-card secret-fascists-card" data-action="setup" data-game="secretFascists" aria-label="Play Secret Fascists">
+        <div class="card-top"><span class="card-label">Trust is on the ballot</span></div>
+        ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
+        <div class="card-bottom"><div><h3>Secret Fascists</h3><p>Choose carefully. Trust no one.</p></div></div>
+      </button>
     </div>
-    <div class="carousel-meta"><div class="dots" aria-hidden="true"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><span>Swipe to explore &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
+    <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Swipe to explore &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
     </div>
   </div></main>`;
   const carousel = app.querySelector('.carousel');
@@ -223,6 +230,7 @@ function setup() {
   state.screen = 'setup';
   const game = games[state.game];
   const count = settings[game.countKey];
+  const validPlayerCount = state.game !== 'secretFascists' || (settings.players >= 5 && settings.players <= 10);
   app.innerHTML = `<main class="app-shell"><div class="screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
     <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
@@ -233,8 +241,10 @@ function setup() {
       <div class="option-section"><span class="setting-name">Game length</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} min</button>`).join('')}</div></div>
       <div class="option-section"><span class="setting-name">Category</span><div class="options">${[...Object.keys(categories), ...customCategories.keys()].map(name => `<button class="option ${settings.category === name ? 'selected' : ''}" data-action="category" data-value="${escapeHtml(name)}" aria-pressed="${settings.category === name}">${escapeHtml(name)}</button>`).join('')}<button class="option category-add" data-action="add-category" aria-label="Add a category">+</button></div></div>` : ''}
       ${state.game === 'artist' ? `<div class="option-section"><span class="setting-name">Draw on</span><div class="options">${[['paper', 'Paper'], ['phone', 'Phone']].map(([value, name]) => `<button class="option ${settings.drawingMode === value ? 'selected' : ''}" data-action="drawing-mode" data-value="${value}" aria-pressed="${settings.drawingMode === value}">${name}</button>`).join('')}</div></div>` : ''}
+      ${state.game === 'secretFascists' ? `<div class="sf-setup-note">Choose 5–10 players and agree on player numbers in clockwise order. The Leader is on the Fascist team. Liberals win with five Liberal policies or by eliminating the Leader. Fascists win with six Fascist policies, or if the Leader is elected Chancellor after three Fascist policies.</div>
+      <details class="sf-rules"><summary>How to play</summary><p>Pass the phone privately to reveal roles. Fascists know the Leader and each other; the Leader knows their ally only with 5–6 players.</p><p>The President nominates an eligible Chancellor. Everyone still playing votes simultaneously; enter the number of yes votes. After three rejected governments, the top policy is enacted automatically and term limits reset.</p><p>An elected President privately discards one of three policies. The Chancellor privately enacts one of the remaining two. The phone announces the result and guides any presidential action. With five Fascist policies, the Chancellor may request a veto.</p></details>` : ''}
     </div>
-    <div class="settings-action"><button class="primary-button" data-action="start">Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">You'll pass the phone to each player next.</p></div>
+    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${validPlayerCount ? "You'll pass the phone to each player next." : 'Secret Fascists needs 5–10 players.'}</p></div>
   </div></main>`;
 }
 
@@ -305,6 +315,13 @@ function addCategory() {
 }
 
 function startGame() {
+  if (state.game === 'secretFascists') {
+    if (settings.players < 5 || settings.players > 10) throw new Error('Secret Fascists requires 5 to 10 players.');
+    state.screen = 'secret-fascists';
+    secretFascistsUI = createSecretFascistsUI({ app, topbar, home: () => { secretFascistsUI = null; home(); } });
+    secretFascistsUI.start(settings.players);
+    return;
+  }
   if (state.game === 'charades' || state.game === 'mostLikely') {
     state.player = 0;
     state.promptDeck = [];
@@ -724,7 +741,8 @@ app.addEventListener('click', event => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const action = button.dataset.action;
-  if (action === 'home') { stopTimer(); home(); }
+  if (action.startsWith('sf-') && state.screen === 'secret-fascists') { secretFascistsUI.handle(action, button); }
+  else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
   else if (action === 'players-minus') { setPlayers(settings.players - 1); setup(); }
   else if (action === 'players-plus') { setPlayers(settings.players + 1); setup(); }
@@ -762,7 +780,9 @@ app.addEventListener('click', event => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (state.screen === 'deal') {
+  if (state.screen === 'secret-fascists' && document.hidden) {
+    secretFascistsUI.hidePrivate();
+  } else if (state.screen === 'deal') {
     if (document.hidden && state.dealPhase === 'closing') beginHandoff();
     else if (document.hidden && state.dealPhase === 'passing') clearTimeout(state.dealTimeout);
     else if (!document.hidden && state.dealPhase === 'passing') scheduleHandoff();

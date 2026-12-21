@@ -84,6 +84,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .artist-card { color: #f5faf4; background: #4e8191; cursor: pointer; }
 .charades-card { color: #fff7eb; background: #c48346; cursor: pointer; }
 .most-likely-card { color: #fff4f3; background: #b56878; cursor: pointer; }
+.secret-fascists-card { color: #fff6ec; background: #784b4b; cursor: pointer; }
 .card-top { position: relative; z-index: 1; }
 .card-label { padding: 8px 10px; border: 1px solid rgba(255,255,255,.48); border-radius: 30px; font-size: 9px; }
 .card-art { position: absolute; inset: 62px 0 105px; display: grid; place-items: center; pointer-events: none; }
@@ -105,6 +106,12 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .undercover-art { color: #e4dff2; transform: rotate(-12deg); }
 .artist-art { color: #e4f2e7; transform: rotate(-20deg); }
 .charades-art, .most-likely-art { color: rgba(255,255,255,.8); transform: rotate(-15deg); }
+.secret-fascists-art { color: #f3e5d7; transform: rotate(-12deg); }
+.ballot-mark { position: relative; width: 120px; height: 150px; border: 7px solid currentColor; border-radius: 12px; }
+.ballot-mark::before, .ballot-mark::after { content: ''; position: absolute; left: 23px; width: 62px; height: 6px; border-radius: 3px; background: currentColor; }
+.ballot-mark::before { top: 82px; }
+.ballot-mark::after { top: 105px; }
+.ballot-mark span { position: absolute; top: 26px; left: 36px; width: 37px; height: 20px; border-bottom: 7px solid currentColor; border-left: 7px solid currentColor; transform: rotate(-45deg); }
 .card-bottom { position: relative; z-index: 1; align-items: end; margin-top: auto; }
 .card-bottom h3 { font-size: 38px; line-height: 1; }
 .card-bottom p { font-size: 12px; opacity: .8; margin-top: 9px; }
@@ -162,6 +169,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .theme-artist { --deal-color: #4e8191; --deal-pale: #e4f2e7; --deal-dark: #243f48; --deal-accent: #b3ddd8; --deal-pill: #e0eeed; --deal-pill-text: #4e8191; --result-text: #315e69; }
 .theme-charades { --deal-color: #c48346; --deal-pale: #fff1d9; --deal-dark: #533a29; --deal-accent: #f5cf9f; --deal-pill: #f6e8d8; --deal-pill-text: #9c6030; }
 .theme-mostLikely { --deal-color: #b56878; --deal-pale: #ffeaed; --deal-dark: #51343c; --deal-accent: #f0bec8; --deal-pill: #f6e5e9; --deal-pill-text: #9a5263; }
+.theme-secretFascists { --deal-color: #784b4b; --deal-pale: #f3e5d7; --deal-dark: #342d2c; --deal-accent: #cf9a80; --deal-pill: #efe3dd; --deal-pill-text: #784b4b; }
 .deal-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px 0; }
 .player-pill { color: var(--deal-pill-text, #e7744c); background: var(--deal-pill, #fbe8de); padding: 9px 13px; border-radius: 30px; }
 .deal-content h1, .timer-content h1 { margin-top: 17px; text-align: center; font-size: 34px; line-height: 1.1; }
@@ -237,6 +245,37 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .player-row.eliminated .player-select { border: 0; }
 .player-row.eliminated .player-select::after { content: ''; position: absolute; top: 2px; left: 3px; width: 8px; height: 5px; border-bottom: 2px solid #96978e; border-left: 2px solid #96978e; transform: rotate(-45deg); }
 .elimination-action { margin-top: auto; padding-top: 28px; }
+
+.sf-screen { display: flex; flex-direction: column; }
+.sf-setup-note { margin-top: 24px; padding: 18px; border-radius: 16px; background: #efe3dd; color: #704b48; font-size: 13px; line-height: 1.55; }
+.sf-rules { margin-top: 18px; color: #62635d; font-size: 13px; line-height: 1.55; }
+.sf-rules summary { color: #292a27; font-family: Outfit, sans-serif; font-weight: 700; cursor: pointer; }
+.sf-rules p { margin-top: 10px; }
+.sf-private-card { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; padding: 28px; border-radius: 22px; background: #784b4b; color: #fff7ed; }
+.sf-private-card span { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+.sf-private-card strong { font-family: Outfit, sans-serif; font-size: 27px; line-height: 1.1; }
+.sf-private-card p { color: #f0dfd6; font-size: 13px; line-height: 1.5; }
+.sf-board { display: grid; gap: 16px; margin-top: 28px; padding: 18px; border: 1px solid #e8e1db; border-radius: 18px; background: #fffefa; }
+.sf-track-label, .sf-board-footer { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.sf-track-label span, .sf-board-footer { color: #85867d; }
+.sf-track-slots { display: flex; gap: 6px; margin-top: 8px; }
+.sf-slot { flex: 1; height: 12px; border-radius: 4px; background: #e9e9e3; }
+.sf-slot.liberal { background: #54849a; }
+.sf-slot.fascist { background: #a45750; }
+.sf-board-footer { font-size: 11px; }
+.sf-eliminated { color: #85867d; font-size: 11px; line-height: 1.4; }
+.sf-section-title, .sf-vote-label { display: block; margin-top: 25px; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 700; }
+.sf-choices { display: grid; gap: 8px; margin-top: 12px; }
+.sf-choice { width: 100%; padding: 15px; border: 1px solid #deded7; border-radius: 14px; background: #fffefa; color: #292a27; font: inherit; font-weight: 600; text-align: left; }
+button.sf-choice { cursor: pointer; }
+.sf-choice.selected { border-color: #784b4b; box-shadow: inset 0 0 0 1px #784b4b; }
+.sf-choice.liberal { background: #e1eef2; border-color: #bdd2db; color: #315d70; }
+.sf-choice.fascist { background: #f3e4de; border-color: #dfbbb1; color: #803f39; }
+.sf-votes { width: 100%; margin-top: 10px; padding: 14px; border: 1px solid #deded7; border-radius: 12px; background: #fffefa; color: #292a27; font: inherit; font-size: 16px; }
+.sf-note { margin-top: 10px; color: #85867d; font-size: 12px; line-height: 1.5; }
+.sf-actions { margin-top: auto; padding-top: 30px; }
+.sf-role-list { margin-top: 12px; border-top: 1px solid #e8e8e1; }
+.sf-role-list div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e8e8e1; font-size: 13px; }
 
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-height: 740px) {
