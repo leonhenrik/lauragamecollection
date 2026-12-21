@@ -28,7 +28,7 @@ const games = {
 
 const minPlayers = 3;
 const maxPlayers = 12;
-const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0] };
+const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, secretFascistsCount: null, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0] };
 const customCategories = new Map();
 let secretFascistsUI;
 const state = { screen: 'home', game: 'spy', roles: [], player: 0, dealPhase: 'ready', dealTimeout: null, finalHandoff: false, eliminated: [], selected: null, drawingTurn: 0, strokes: [], drawingObserver: null, artistRevealed: false, promptDeck: [], prompt: '', promptPhase: 'ready', endTime: 0, remaining: 0, timer: null, audio: null, audioError: false, finished: false };
@@ -39,6 +39,15 @@ function setPlayers(count) {
   Object.values(games).forEach(game => {
     if (game.countKey) settings[game.countKey] = Math.min(settings[game.countKey], settings.players - 1);
   });
+  if (settings.secretFascistsCount !== null) {
+    settings.secretFascistsCount = Math.min(settings.secretFascistsCount, Math.floor((settings.players - 1) / 2));
+  }
+}
+
+function secretFascistsCount() {
+  if (settings.secretFascistsCount !== null) return settings.secretFascistsCount;
+  const defaultCount = settings.players <= 6 ? 2 : settings.players <= 8 ? 3 : 4;
+  return Math.min(defaultCount, Math.floor((settings.players - 1) / 2));
 }
 
 function randomItem(items) {
@@ -231,12 +240,14 @@ function setup() {
   const game = games[state.game];
   const count = settings[game.countKey];
   const validPlayerCount = state.game !== 'secretFascists' || (settings.players >= 5 && settings.players <= 10);
+  const fascists = secretFascistsCount();
   app.innerHTML = `<main class="app-shell"><div class="screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
     <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
     <div class="settings">
       <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div><div class="stepper"><button data-action="players-minus" aria-label="Remove player" ${settings.players <= minPlayers ? 'disabled' : ''}>−</button><output>${settings.players}</output><button data-action="players-plus" aria-label="Add player" ${settings.players >= maxPlayers ? 'disabled' : ''}>+</button></div></div>
       ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div><div class="stepper"><button data-action="role-minus" aria-label="Remove ${game.role.toLowerCase()}" ${count <= 1 ? 'disabled' : ''}>−</button><output>${count}</output><button data-action="role-plus" aria-label="Add ${game.role.toLowerCase()}" ${count >= settings.players - 1 ? 'disabled' : ''}>+</button></div></div>` : ''}
+      ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Fascists</span><span class="setting-caption">Including the Leader</span></div><div class="stepper"><button data-action="fascists-minus" aria-label="Remove fascist" ${fascists <= 1 ? 'disabled' : ''}>−</button><output>${fascists}</output><button data-action="fascists-plus" aria-label="Add fascist" ${fascists >= Math.floor((settings.players - 1) / 2) ? 'disabled' : ''}>+</button></div></div>` : ''}
       ${state.game === 'spy' ? `
       <div class="option-section"><span class="setting-name">Game length</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} min</button>`).join('')}</div></div>
       <div class="option-section"><span class="setting-name">Category</span><div class="options">${[...Object.keys(categories), ...customCategories.keys()].map(name => `<button class="option ${settings.category === name ? 'selected' : ''}" data-action="category" data-value="${escapeHtml(name)}" aria-pressed="${settings.category === name}">${escapeHtml(name)}</button>`).join('')}<button class="option category-add" data-action="add-category" aria-label="Add a category">+</button></div></div>` : ''}
@@ -319,7 +330,7 @@ function startGame() {
     if (settings.players < 5 || settings.players > 10) throw new Error('Secret Fascists requires 5 to 10 players.');
     state.screen = 'secret-fascists';
     secretFascistsUI = createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { secretFascistsUI = null; home(); } });
-    secretFascistsUI.start(settings.players);
+    secretFascistsUI.start(settings.players, secretFascistsCount());
     return;
   }
   if (state.game === 'charades' || state.game === 'mostLikely') {
@@ -747,6 +758,8 @@ app.addEventListener('click', event => {
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
   else if (action === 'players-minus') { setPlayers(settings.players - 1); setup(); }
   else if (action === 'players-plus') { setPlayers(settings.players + 1); setup(); }
+  else if (action === 'fascists-minus') { settings.secretFascistsCount = Math.max(1, secretFascistsCount() - 1); setup(); }
+  else if (action === 'fascists-plus') { settings.secretFascistsCount = Math.min(Math.floor((settings.players - 1) / 2), secretFascistsCount() + 1); setup(); }
   else if (action === 'role-minus') { settings[games[state.game].countKey]--; setup(); }
   else if (action === 'role-plus') { settings[games[state.game].countKey]++; setup(); }
   else if (action === 'minutes') { settings.minutes = Number(button.dataset.value); setup(); }

@@ -1,6 +1,9 @@
-function createSecretFascists(playerCount, random = Math.random) {
+function createSecretFascists(playerCount, random = Math.random, teamSize = playerCount <= 6 ? 2 : playerCount <= 8 ? 3 : 4) {
   if (!Number.isInteger(playerCount) || playerCount < 5 || playerCount > 10) {
     throw new Error('Secret Fascists requires 5 to 10 players.');
+  }
+  if (!Number.isInteger(teamSize) || teamSize < 1 || teamSize > Math.floor((playerCount - 1) / 2)) {
+    throw new Error('The Fascist team must include the Leader and remain a minority.');
   }
 
   function shuffleCards(cards) {
@@ -12,14 +15,14 @@ function createSecretFascists(playerCount, random = Math.random) {
     return result;
   }
 
-  const fascistCount = playerCount <= 6 ? 1 : playerCount <= 8 ? 2 : 3;
   const roles = shuffleCards([
     'leader',
-    ...Array(fascistCount).fill('fascist'),
-    ...Array(playerCount - fascistCount - 1).fill('liberal')
+    ...Array(teamSize - 1).fill('fascist'),
+    ...Array(playerCount - teamSize).fill('liberal')
   ]);
   const game = {
     playerCount,
+    teamSize,
     roles,
     names: Array(playerCount).fill(''),
     alive: Array(playerCount).fill(true),
@@ -166,7 +169,9 @@ function createSecretFascists(playerCount, random = Math.random) {
     if (game.roles[player] === 'leader') {
       return {
         role: 'The Leader',
-        detail: playerCount <= 6
+        detail: allies.length === 0
+          ? 'You have no Fascist allies.'
+          : playerCount <= 6
           ? `Your Fascist ally is ${playerName(allies[0])}.`
           : 'You do not know your Fascist allies.'
       };

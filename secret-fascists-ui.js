@@ -146,9 +146,9 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
     });
   }
 
-  function start(count) {
+  function start(count, teamSize) {
     clearTimeout(roleTimer);
-    engine = createSecretFascists(count);
+    engine = createSecretFascists(count, Math.random, teamSize);
     selected = null;
     render();
   }
@@ -201,7 +201,7 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
       return;
     }
     if (action === 'sf-restart') {
-      start(engine.game.playerCount);
+      start(engine.game.playerCount, engine.game.teamSize);
       return;
     }
     if (action === 'sf-confirm') {

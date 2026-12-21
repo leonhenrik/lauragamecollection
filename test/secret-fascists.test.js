@@ -25,6 +25,22 @@ test('roles and private knowledge match each player count', () => {
   assert.throws(() => createGame(11), /5 to 10/);
 });
 
+test('custom Fascist team includes the Leader and stays a minority', () => {
+  for (let count = 5; count <= 10; count++) {
+    const max = Math.floor((count - 1) / 2);
+    for (let size = 1; size <= max; size++) {
+      const { game, roleDetails } = createGame(count, () => 0.37, size);
+      assert.equal(game.teamSize, size);
+      assert.equal(game.roles.filter(role => role === 'leader').length, 1);
+      assert.equal(game.roles.filter(role => role === 'fascist').length, size - 1);
+      assert.equal(game.roles.filter(role => role === 'liberal').length, count - size);
+      if (size === 1) assert.match(roleDetails(game.roles.indexOf('leader')).detail, /no Fascist allies/i);
+    }
+    assert.throws(() => createGame(count, () => 0.37, 0), /minority/);
+    assert.throws(() => createGame(count, () => 0.37, max + 1), /minority/);
+  }
+});
+
 test('player names are validated, retained, and used in role knowledge and results', () => {
   const engine = createGame(5, () => 0.37);
   assert.throws(() => engine.setPlayerName('   '), /Enter a name/);
