@@ -193,7 +193,7 @@ function addCategory() {
   dialog.setAttribute('aria-labelledby', 'category-dialog-title');
   dialog.innerHTML = `<form class="category-form">
     <h2 id="category-dialog-title">Make it yours.</h2>
-    <p>Enter a category and we'll generate 50 ideas for your game.</p>
+    <p>Enter a category and we'll generate up to 50 ideas for your game.</p>
     <label for="category-name">Category name</label>
     <input id="category-name" name="category" maxlength="80" required autocomplete="off" placeholder="e.g. Musical instruments">
     <p class="category-status" role="status" aria-live="polite"></p>
@@ -237,7 +237,7 @@ function addCategory() {
       const result = await response.json();
       if (!dialog.open) return;
       if (!response.ok) throw new Error(result.error || 'Could not generate this category. Please try again.');
-      if (!isWordList(result.words) || result.words.length !== 50) throw new Error('Received an invalid category list. Please try again.');
+      if (!isWordList(result.words) || result.words.length > 50) throw new Error('Received an invalid category list. Please try again.');
       customCategories.set(name, result.words);
       settings.category = name;
       dialog.close();
@@ -634,7 +634,6 @@ function timerScreen() {
     <div class="timer-content">
       <div class="player-pill">${escapeHtml(settings.category)} · ${settings.spies} ${settings.spies === 1 ? 'spy' : 'spies'}</div>
       <h1 id="timer-heading">The game is on.</h1>
-      <p id="timer-description">Ask questions, share clues, and see if you can spot the ${settings.spies === 1 ? 'spy' : 'spies'}.</p>
       <div class="timer-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="45"></circle><circle class="ring-progress" cx="50" cy="50" r="45"></circle></svg><div class="timer-inner"><div class="timer-time" aria-live="off"></div><div class="timer-label">Remaining</div></div></div>
       <div class="timer-note">${state.audioError ? 'Sound is unavailable. Watch the timer for the end of the round.' : 'Keep this screen open and your sound on<br>to hear when time is up.'}</div>
     </div>

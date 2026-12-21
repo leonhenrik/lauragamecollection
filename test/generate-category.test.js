@@ -32,8 +32,9 @@ test('category endpoint validates input and generated lists', async () => {
     global.fetch = async (url, options) => {
       assert.match(url, /models\/gemini-3\.5-flash-lite:generateContent$/);
       const request = JSON.parse(options.body);
-      assert.equal(request.generationConfig.responseJsonSchema.minItems, 50);
       assert.equal(request.generationConfig.responseJsonSchema.maxItems, 50);
+      assert.match(request.contents[0].parts[0].text, /up to 50/i);
+      assert.match(request.contents[0].parts[0].text, /return fewer rather than inventing/i);
       assert.match(request.contents[0].parts[0].text, /Instruments/);
       return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(words) }] } }] }) };
     };
@@ -42,7 +43,31 @@ test('category endpoint validates input and generated lists', async () => {
     assert.equal(result.statusCode, 200);
     assert.deepEqual(result.body.words, words);
 
-    global.fetch = async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(Array(50).fill('Same')) }] } }] }) });
+    const respondWith = words => async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(words) }] } }] }) });
+    global.fetch = respondWith([' Mercury ', 'Venus', 'Earth']);
+    result = response();
+    await generateCategory({ method: 'POST', body: { category: 'Planets' } }, result);
+    assert.equal(result.statusCode, 200);
+    assert.deepEqual(result.body.words, ['Mercury', 'Venus', 'Earth']);
+
+    global.fetch = respondWith(['Earth']);
+    result = response();
+    await generateCategory({ method: 'POST', body: { category: 'Planets' } }, result);
+    assert.equal(result.statusCode, 200);
+    assert.deepEqual(result.body.words, ['Earth']);
+
+    global.fetch = respondWith([]);
+    result = response();
+    await generateCategory({ method: 'POST', body: { category: 'Planets' } }, result);
+    assert.equal(result.statusCode, 422);
+    assert.match(result.body.error, /no entries/i);
+
+    global.fetch = respondWith(['Same', ' same ']);
+    result = response();
+    await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
+    assert.equal(result.statusCode, 502);
+
+    global.fetch = respondWith(Array.from({ length: 51 }, (_, index) => `Entry ${index}`));
     result = response();
     await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
     assert.equal(result.statusCode, 502);
@@ -94,7 +119,9 @@ test('generated category is selected and its entries are used for Spy', async ()
     close() { this.open = false; handlers.close(); },
     remove() {}
   };
-  const words = Array.from({ length: 50 }, (_, index) => `Instrument ${index}`);
+  const words = ['Piano', 'Violin', 'Flute'];
+  const math = Object.create(Math);
+  math.random = () => 0.999;
   const context = {
     document: { createElement: () => dialog },
     app: { appendChild() {} },
@@ -106,11 +133,12 @@ test('generated category is selected and its entries are used for Spy', async ()
     state: { game: 'spy' },
     games: { spy: { countKey: 'spies' } },
     isWordList: value => Array.isArray(value) && value.length > 0 && value.every(word => typeof word === 'string' && word.trim()),
-    randomItem: items => items[49],
+    Math: math,
     setup() {},
     deal() {}
   };
   vm.createContext(context);
+  vm.runInContext(source.slice(source.indexOf('function randomItem('), source.indexOf('function shuffle(')), context);
   vm.runInContext(functions, context);
   context.addCategory();
   await handlers.submit({ preventDefault() {} });
@@ -118,5 +146,8 @@ test('generated category is selected and its entries are used for Spy', async ()
   assert.deepEqual(context.customCategories.get('Instruments'), words);
   context.startGame();
   assert.equal(context.state.roles.filter(role => !role.odd).length, 2);
-  assert(context.state.roles.filter(role => !role.odd).every(role => role.word === 'Instrument 49'));
+  assert(context.state.roles.filter(role => !role.odd).every(role => role.word === 'Flute'));
+  math.random = () => 0;
+  context.startGame();
+  assert(context.state.roles.filter(role => !role.odd).every(role => role.word === 'Piano'));
 });

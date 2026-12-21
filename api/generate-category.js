@@ -19,10 +19,10 @@ module.exports = async function generateCategory(request, response) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Generate exactly 50 distinct, concise entries for the Spy party game's category ${JSON.stringify(category)}. Entries must belong to this category and range from very common to extremely niche. Return entries only, not descriptions.` }] }],
+        contents: [{ parts: [{ text: `Generate up to 50 distinct, concise entries for the Spy party game's category ${JSON.stringify(category)}. Only include real entries you are confident belong to this category. If there are fewer than 50, or you are unsure, return fewer rather than inventing entries or including unrelated items. Return an empty list if you cannot identify any valid entries. Return entries only, not descriptions.` }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          responseJsonSchema: { type: 'array', items: { type: 'string' }, minItems: 50, maxItems: 50 }
+          responseJsonSchema: { type: 'array', items: { type: 'string' }, maxItems: 50 }
         }
       }),
       signal: AbortSignal.timeout(25000)
@@ -43,11 +43,14 @@ module.exports = async function generateCategory(request, response) {
     const result = await geminiResponse.json();
     const text = result.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('');
     const words = JSON.parse(text);
-    if (!Array.isArray(words) || words.length !== 50 || !words.every(word => typeof word === 'string' && word.trim() && word.trim().length <= 100)) {
+    if (!Array.isArray(words) || words.length > 50 || !words.every(word => typeof word === 'string' && word.trim() && word.trim().length <= 100)) {
       throw new Error('Gemini returned an invalid category list.');
     }
+    if (words.length === 0) {
+      return response.status(422).json({ error: 'No entries could be generated for this category. Try another category.' });
+    }
     const trimmedWords = words.map(word => word.trim());
-    if (new Set(trimmedWords.map(word => word.toLowerCase())).size !== 50) {
+    if (new Set(trimmedWords.map(word => word.toLowerCase())).size !== trimmedWords.length) {
       throw new Error('Gemini returned duplicate entries.');
     }
     return response.status(200).json({ words: trimmedWords });
