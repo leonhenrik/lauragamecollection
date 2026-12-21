@@ -2,7 +2,21 @@
 
 A mobile-first collection of games to play together on one phone.
 
-Open `index.html` in a browser, or serve this directory with any static file server. No installation or build step is required.
+On Vercel, the site is protected by a shared password. Opening `index.html` directly or serving it with a static file server still works for local play, but does **not** provide authentication or run the API.
+
+## Vercel authentication setup
+
+Before deploying, configure a Vercel Firewall rate-limit rule for **POST** requests to the exact path `/auth/login`, counting by IP and blocking excessive requests (for example, 5 requests per 10 minutes). Use the Rate Limit action with 429 or Deny, not Log, then review and publish the rule. This is a required deployment step: the application itself does not provide a distributed login-attempt limit. Vercel's counters are regional, so this is not a global limit. See [Vercel's rate-limiting documentation](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
+
+Add these server-side environment variables in the Vercel project settings for every environment you deploy:
+
+- `SITE_PASSWORD`: a strong, unique password or randomly generated passphrase of 20–1024 characters.
+- `SESSION_SECRET`: 32 random bytes encoded as 64 hexadecimal characters, independent of the password. Generate one locally with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and keep it secret.
+- `GEMINI_API_KEY`: your existing Gemini key, if using AI-generated categories.
+
+Redeploy after setting or changing these values. Missing or invalid authentication settings block access rather than disabling protection. The login protects the app and API through Vercel Routing Middleware; the Home Screen icon remains public. Sessions last 30 days in a secure, HTTP-only cookie. Changing either authentication variable invalidates existing sessions. Anyone who knows the shared password can access the site and API, so share it carefully and rotate it if compromised.
+
+This protection only applies to requests served by this Vercel deployment. Other deployments, static hosts, locally opened files, and copies previously downloaded by visitors are not protected by it. Routing Middleware runs on every request and may incur Vercel usage.
 
 Set the number of players with the wheel on the main menu; it carries over to every game and can also be changed in each game's settings.
 
@@ -15,7 +29,7 @@ If an older version of the app reports an invalid category list after an update,
 
 The other games and built-in categories work without the API. Custom generation needs the Vercel function at `/api/generate-category`; opening `index.html` directly or using a static server alone won't run it. Use Vercel's local development tooling to test the function locally.
 
-The endpoint is publicly callable and can incur Gemini charges. Configure Vercel Firewall rate limiting or other access controls before exposing it publicly.
+Authenticated users can call the endpoint and incur Gemini charges. If your Vercel plan supports additional rate-limit rules, consider one for `/api/generate-category` to control usage. Hobby projects are limited to one rate-limit rule; use it for the login.
 
 ## Editing the word lists
 
