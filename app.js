@@ -88,6 +88,51 @@ function topbar(title, backAction) {
   return `<div class="topbar"><button class="icon-button" data-action="${backAction}" aria-label="Go back"><span class="icon-arrow left" aria-hidden="true"></span></button><span class="topbar-title">${title}</span><span class="topbar-spacer"></span></div>`;
 }
 
+function playerWheel() {
+  return `<div class="player-wheel-frame">
+    <div class="player-wheel" role="spinbutton" tabindex="0" aria-label="Number of players" aria-valuemin="${minPlayers}" aria-valuemax="${maxPlayers}" aria-valuenow="${settings.players}">
+      ${Array.from({ length: maxPlayers - minPlayers + 1 }, (_, index) => `<div class="player-wheel-item" data-player-value="${index + minPlayers}" aria-hidden="true">${index + minPlayers}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function initPlayerWheel(onChange = () => {}) {
+  const wheel = app.querySelector('.player-wheel');
+  const wheelItems = [...wheel.querySelectorAll('.player-wheel-item')];
+  const itemHeight = wheelItems[0].offsetHeight;
+  function updateWheel() {
+    if (!wheel.isConnected) return;
+    const previousPlayers = settings.players;
+    setPlayers(minPlayers + Math.round(wheel.scrollTop / itemHeight));
+    wheel.setAttribute('aria-valuenow', String(settings.players));
+    wheelItems.forEach(item => item.classList.toggle('selected', Number(item.dataset.playerValue) === settings.players));
+    if (settings.players !== previousPlayers) onChange();
+  }
+  function scrollWheelTo(count) {
+    const value = Math.max(minPlayers, Math.min(maxPlayers, count));
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    wheel.scrollTo({ top: (value - minPlayers) * itemHeight, behavior });
+  }
+  wheel.scrollTop = (settings.players - minPlayers) * itemHeight;
+  updateWheel();
+  wheel.addEventListener('scroll', updateWheel, { passive: true });
+  wheel.addEventListener('click', event => {
+    const item = event.target.closest('[data-player-value]');
+    if (item) scrollWheelTo(Number(item.dataset.playerValue));
+  });
+  wheel.addEventListener('keydown', event => {
+    let value;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowRight') value = settings.players + 1;
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') value = settings.players - 1;
+    else if (event.key === 'Home') value = minPlayers;
+    else if (event.key === 'End') value = maxPlayers;
+    else return;
+    event.preventDefault();
+    wheel.scrollTop = (Math.max(minPlayers, Math.min(maxPlayers, value)) - minPlayers) * itemHeight;
+    updateWheel();
+  });
+}
+
 function home() {
   stopDrawingObserver();
   state.screen = 'home';
@@ -96,11 +141,7 @@ function home() {
       <div class="brand">Laura's Games</div>
       <div class="home-players">
         <div class="home-players-label"><span>Players</span></div>
-        <div class="player-wheel-frame">
-          <div class="player-wheel" role="spinbutton" tabindex="0" aria-label="Number of players" aria-valuemin="${minPlayers}" aria-valuemax="${maxPlayers}" aria-valuenow="${settings.players}">
-            ${Array.from({ length: maxPlayers - minPlayers + 1 }, (_, index) => `<div class="player-wheel-item" data-player-value="${index + minPlayers}" aria-hidden="true">${index + minPlayers}</div>`).join('')}
-          </div>
-        </div>
+        ${playerWheel()}
       </div>
     </header>
     <div class="home-stage">
@@ -146,38 +187,7 @@ function home() {
     </div>
   </div></main>`;
   const carousel = app.querySelector('.carousel');
-  const wheel = app.querySelector('.player-wheel');
-  const wheelItems = [...wheel.querySelectorAll('.player-wheel-item')];
-  const itemHeight = wheelItems[0].offsetHeight;
-  function updateWheel() {
-    if (!wheel.isConnected) return;
-    setPlayers(minPlayers + Math.round(wheel.scrollTop / itemHeight));
-    wheel.setAttribute('aria-valuenow', String(settings.players));
-    wheelItems.forEach(item => item.classList.toggle('selected', Number(item.dataset.playerValue) === settings.players));
-  }
-  function scrollWheelTo(count) {
-    const value = Math.max(minPlayers, Math.min(maxPlayers, count));
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    wheel.scrollTo({ top: (value - minPlayers) * itemHeight, behavior });
-  }
-  wheel.scrollTop = (settings.players - minPlayers) * itemHeight;
-  updateWheel();
-  wheel.addEventListener('scroll', updateWheel, { passive: true });
-  wheel.addEventListener('click', event => {
-    const item = event.target.closest('[data-player-value]');
-    if (item) scrollWheelTo(Number(item.dataset.playerValue));
-  });
-  wheel.addEventListener('keydown', event => {
-    let value;
-    if (event.key === 'ArrowUp' || event.key === 'ArrowRight') value = settings.players + 1;
-    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') value = settings.players - 1;
-    else if (event.key === 'Home') value = minPlayers;
-    else if (event.key === 'End') value = maxPlayers;
-    else return;
-    event.preventDefault();
-    wheel.scrollTop = (Math.max(minPlayers, Math.min(maxPlayers, value)) - minPlayers) * itemHeight;
-    updateWheel();
-  });
+  initPlayerWheel();
   const dots = app.querySelectorAll('.dot');
   const position = app.querySelector('.section-heading span');
   const originals = [...carousel.querySelectorAll('.game-card')];
@@ -245,7 +255,7 @@ function setup() {
     ${topbar(game.title.toUpperCase(), 'home')}
     <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
     <div class="settings">
-      <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div><div class="stepper"><button data-action="players-minus" aria-label="Remove player" ${settings.players <= minPlayers ? 'disabled' : ''}>−</button><output>${settings.players}</output><button data-action="players-plus" aria-label="Add player" ${settings.players >= maxPlayers ? 'disabled' : ''}>+</button></div></div>
+      <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div>${playerWheel()}</div>
       ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div><div class="stepper"><button data-action="role-minus" aria-label="Remove ${game.role.toLowerCase()}" ${count <= 1 ? 'disabled' : ''}>−</button><output>${count}</output><button data-action="role-plus" aria-label="Add ${game.role.toLowerCase()}" ${count >= settings.players - 1 ? 'disabled' : ''}>+</button></div></div>` : ''}
       ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Fascists</span><span class="setting-caption">Including the Leader</span></div><div class="stepper"><button data-action="fascists-minus" aria-label="Remove fascist" ${fascists <= 1 ? 'disabled' : ''}>−</button><output>${fascists}</output><button data-action="fascists-plus" aria-label="Add fascist" ${fascists >= Math.floor((settings.players - 1) / 2) ? 'disabled' : ''}>+</button></div></div>` : ''}
       ${state.game === 'spy' ? `
@@ -257,6 +267,23 @@ function setup() {
     </div>
     <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${validPlayerCount ? "You'll pass the phone to each player next." : 'Secret Fascists needs 5–10 players.'}</p></div>
   </div></main>`;
+  initPlayerWheel(() => {
+    if (game.countKey && state.game !== 'artist') {
+      const count = settings[game.countKey];
+      app.querySelector('[data-action="role-minus"]').disabled = count <= 1;
+      app.querySelector('[data-action="role-plus"]').disabled = count >= settings.players - 1;
+      app.querySelector('[data-action="role-minus"]').parentElement.querySelector('output').textContent = count;
+    }
+    if (state.game === 'secretFascists') {
+      const fascists = secretFascistsCount();
+      app.querySelector('[data-action="fascists-minus"]').disabled = fascists <= 1;
+      app.querySelector('[data-action="fascists-plus"]').disabled = fascists >= Math.floor((settings.players - 1) / 2);
+      app.querySelector('[data-action="fascists-minus"]').parentElement.querySelector('output').textContent = fascists;
+      const valid = settings.players >= 5 && settings.players <= 10;
+      app.querySelector('[data-action="start"]').disabled = !valid;
+      app.querySelector('.settings-action .helper').textContent = valid ? "You'll pass the phone to each player next." : 'Secret Fascists needs 5–10 players.';
+    }
+  });
 }
 
 function addCategory() {
@@ -756,8 +783,6 @@ app.addEventListener('click', event => {
   if (action.startsWith('sf-') && state.screen === 'secret-fascists') { secretFascistsUI.handle(action, button); }
   else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
-  else if (action === 'players-minus') { setPlayers(settings.players - 1); setup(); }
-  else if (action === 'players-plus') { setPlayers(settings.players + 1); setup(); }
   else if (action === 'fascists-minus') { settings.secretFascistsCount = Math.max(1, secretFascistsCount() - 1); setup(); }
   else if (action === 'fascists-plus') { settings.secretFascistsCount = Math.min(Math.floor((settings.players - 1) / 2), secretFascistsCount() + 1); setup(); }
   else if (action === 'role-minus') { settings[games[state.game].countKey]--; setup(); }
