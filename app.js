@@ -25,10 +25,19 @@ const games = {
   mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' }
 };
 
+const minPlayers = 3;
+const maxPlayers = 12;
 const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0] };
 const customCategories = new Map();
 const state = { screen: 'home', game: 'spy', roles: [], player: 0, dealPhase: 'ready', dealTimeout: null, finalHandoff: false, eliminated: [], selected: null, drawingTurn: 0, strokes: [], drawingObserver: null, artistRevealed: false, promptDeck: [], prompt: '', promptPhase: 'ready', endTime: 0, remaining: 0, timer: null, audio: null, audioError: false, finished: false };
 const drawingColors = ['#d34836', '#2473b4', '#248356', '#9d4db1', '#dc8126', '#1d9898', '#c84477', '#5552aa', '#827021', '#873f2d', '#496e95', '#323434'];
+
+function setPlayers(count) {
+  settings.players = Math.max(minPlayers, Math.min(maxPlayers, count));
+  Object.values(games).forEach(game => {
+    if (game.countKey) settings[game.countKey] = Math.min(settings[game.countKey], settings.players - 1);
+  });
+}
 
 function randomItem(items) {
   return items[Math.floor(Math.random() * items.length)];
@@ -72,7 +81,17 @@ function home() {
   stopDrawingObserver();
   state.screen = 'home';
   app.innerHTML = `<main class="app-shell"><div class="screen home">
-    <header class="home-header"><div class="brand">Laura's Games</div></header>
+    <header class="home-header">
+      <div class="brand">Laura's Games</div>
+      <div class="home-players">
+        <div class="home-players-label"><span>Players</span><small>Swipe to set</small></div>
+        <div class="player-wheel-frame">
+          <div class="player-wheel" role="spinbutton" tabindex="0" aria-label="Number of players" aria-valuemin="${minPlayers}" aria-valuemax="${maxPlayers}" aria-valuenow="${settings.players}">
+            ${Array.from({ length: maxPlayers - minPlayers + 1 }, (_, index) => `<div class="player-wheel-item" data-player-value="${index + minPlayers}" aria-hidden="true">${index + minPlayers}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </header>
     <div class="home-stage">
     <div class="section-heading"><h2>Pick your game</h2><span>01 / 06</span></div>
     <div class="carousel" aria-label="Games">
@@ -111,6 +130,37 @@ function home() {
     </div>
   </div></main>`;
   const carousel = app.querySelector('.carousel');
+  const wheel = app.querySelector('.player-wheel');
+  const wheelItems = [...wheel.querySelectorAll('.player-wheel-item')];
+  const itemHeight = wheelItems[0].offsetHeight;
+  function updateWheel() {
+    if (!wheel.isConnected) return;
+    setPlayers(minPlayers + Math.round(wheel.scrollTop / itemHeight));
+    wheel.setAttribute('aria-valuenow', String(settings.players));
+    wheelItems.forEach(item => item.classList.toggle('selected', Number(item.dataset.playerValue) === settings.players));
+  }
+  function scrollWheelTo(count) {
+    const value = Math.max(minPlayers, Math.min(maxPlayers, count));
+    wheel.scrollTo({ top: (value - minPlayers) * itemHeight, behavior: 'smooth' });
+  }
+  wheel.scrollTop = (settings.players - minPlayers) * itemHeight;
+  updateWheel();
+  wheel.addEventListener('scroll', updateWheel, { passive: true });
+  wheel.addEventListener('click', event => {
+    const item = event.target.closest('[data-player-value]');
+    if (item) scrollWheelTo(Number(item.dataset.playerValue));
+  });
+  wheel.addEventListener('keydown', event => {
+    let value;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowRight') value = settings.players + 1;
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') value = settings.players - 1;
+    else if (event.key === 'Home') value = minPlayers;
+    else if (event.key === 'End') value = maxPlayers;
+    else return;
+    event.preventDefault();
+    wheel.scrollTop = (Math.max(minPlayers, Math.min(maxPlayers, value)) - minPlayers) * itemHeight;
+    updateWheel();
+  });
   const dots = app.querySelectorAll('.dot');
   const position = app.querySelector('.section-heading span');
   const originals = [...carousel.querySelectorAll('.game-card')];
@@ -176,7 +226,7 @@ function setup() {
     ${topbar(game.title.toUpperCase(), 'home')}
     <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
     <div class="settings">
-      <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div><div class="stepper"><button data-action="players-minus" aria-label="Remove player" ${settings.players <= 3 ? 'disabled' : ''}>−</button><output>${settings.players}</output><button data-action="players-plus" aria-label="Add player" ${settings.players >= 12 ? 'disabled' : ''}>+</button></div></div>
+      <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div><div class="stepper"><button data-action="players-minus" aria-label="Remove player" ${settings.players <= minPlayers ? 'disabled' : ''}>−</button><output>${settings.players}</output><button data-action="players-plus" aria-label="Add player" ${settings.players >= maxPlayers ? 'disabled' : ''}>+</button></div></div>
       ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div><div class="stepper"><button data-action="role-minus" aria-label="Remove ${game.role.toLowerCase()}" ${count <= 1 ? 'disabled' : ''}>−</button><output>${count}</output><button data-action="role-plus" aria-label="Add ${game.role.toLowerCase()}" ${count >= settings.players - 1 ? 'disabled' : ''}>+</button></div></div>` : ''}
       ${state.game === 'spy' ? `
       <div class="option-section"><span class="setting-name">Game length</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} min</button>`).join('')}</div></div>
@@ -675,8 +725,8 @@ app.addEventListener('click', event => {
   const action = button.dataset.action;
   if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
-  else if (action === 'players-minus') { settings.players--; Object.values(games).forEach(game => { if (game.countKey) settings[game.countKey] = Math.min(settings[game.countKey], settings.players - 1); }); setup(); }
-  else if (action === 'players-plus') { settings.players++; setup(); }
+  else if (action === 'players-minus') { setPlayers(settings.players - 1); setup(); }
+  else if (action === 'players-plus') { setPlayers(settings.players + 1); setup(); }
   else if (action === 'role-minus') { settings[games[state.game].countKey]--; setup(); }
   else if (action === 'role-plus') { settings[games[state.game].countKey]++; setup(); }
   else if (action === 'minutes') { settings.minutes = Number(button.dataset.value); setup(); }

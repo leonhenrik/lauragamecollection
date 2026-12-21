@@ -41,6 +41,16 @@ button:disabled { cursor: not-allowed; }
   justify-content: space-between;
 }
 .brand { display: flex; align-items: center; gap: 9px; font-family: Outfit, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -.8px; }
+.home-players { display: flex; align-items: center; gap: 10px; }
+.home-players-label { text-align: right; font-family: Outfit, sans-serif; font-size: 13px; font-weight: 600; }
+.home-players-label small { display: block; margin-top: 3px; color: #a4a59d; font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 400; }
+.player-wheel-frame { position: relative; width: 62px; height: 102px; }
+.player-wheel-frame::before { content: ''; position: absolute; inset: 34px 0; border-radius: 10px; background: #e9e9e3; pointer-events: none; }
+.player-wheel { position: relative; height: 100%; overflow-y: auto; padding: 34px 0; scroll-snap-type: y mandatory; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-y; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+.player-wheel::-webkit-scrollbar { display: none; }
+.player-wheel:focus-visible { outline: 3px solid #eb693e; outline-offset: 3px; }
+.player-wheel-item { height: 34px; display: grid; place-items: center; scroll-snap-align: center; color: #a4a59d; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; }
+.player-wheel-item.selected { color: #292a27; font-size: 20px; font-weight: 700; }
 .artwork { display: block; width: 100%; height: 100%; }
 .section-kicker, .card-label, .overline, .setting-caption, .player-pill, .timer-label {
   text-transform: uppercase;

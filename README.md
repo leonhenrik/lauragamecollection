@@ -4,6 +4,8 @@ A mobile-first collection of games to play together on one phone.
 
 Open `index.html` in a browser, or serve this directory with any static file server. No installation or build step is required.
 
+Set the number of players with the wheel on the main menu; it carries over to every game and can also be changed in each game's settings.
+
 ### AI-generated Spy categories
 
 On Vercel, add `GEMINI_API_KEY` as a server-side environment variable in the project settings and redeploy. Tap **+** beside the Spy categories to generate up to 50 entries; categories with fewer known entries can have shorter lists. The new category is selected automatically and stays available until the page is reloaded. Each round picks a random entry from the available list. The category name is sent to Google Gemini, so don't enter private information.
