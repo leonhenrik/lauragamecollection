@@ -525,5 +525,6 @@ const undercoverPairs =[
   ['A landlord', 'A feudal lord'],
   ['A nightclub bouncer', 'A border guard'],
   ['A hostage situation', 'A surprise party'],
+  ['Oxford', 'Cambridge']
 ]
 
