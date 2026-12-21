@@ -86,6 +86,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .most-likely-card { color: #fff4f3; background: #b56878; cursor: pointer; }
 .secret-fascists-card { color: #fff6ec; background: #784b4b; cursor: pointer; }
 .mystery-card { color: #f7f0e2; background: #44445e; cursor: pointer; }
+.dice-card { color: #fff8ee; background: #a76f4f; cursor: pointer; }
 .card-top { position: relative; z-index: 1; }
 .card-label { padding: 8px 10px; border: 1px solid rgba(255,255,255,.48); border-radius: 30px; font-size: 9px; }
 .card-art { position: absolute; inset: 62px 0 105px; display: grid; place-items: center; pointer-events: none; }
@@ -110,6 +111,14 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .secret-fascists-art { color: #f3e5d7; transform: rotate(-12deg); }
 .mystery-art { color: #ede3d2; transform: rotate(-12deg); }
 .mystery-mark { font-family: Outfit, sans-serif; font-size: 180px; font-weight: 700; line-height: 1; }
+.dice-art { color: #fff2dd; transform: rotate(-12deg); }
+.dice-menu-art { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 12px; width: 140px; height: 140px; padding: 23px; border-radius: 30px; background: currentColor; }
+.dice-menu-art span { border-radius: 50%; background: #a76f4f; }
+.dice-menu-art span:nth-child(1) { grid-area: 1 / 1; }
+.dice-menu-art span:nth-child(2) { grid-area: 1 / 3; }
+.dice-menu-art span:nth-child(3) { grid-area: 2 / 2; }
+.dice-menu-art span:nth-child(4) { grid-area: 3 / 1; }
+.dice-menu-art span:nth-child(5) { grid-area: 3 / 3; }
 .ballot-mark { position: relative; width: 120px; height: 150px; border: 7px solid currentColor; border-radius: 12px; }
 .ballot-mark::before, .ballot-mark::after { content: ''; position: absolute; left: 23px; width: 62px; height: 6px; border-radius: 3px; background: currentColor; }
 .ballot-mark::before { top: 82px; }
@@ -170,6 +179,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .theme-mostLikely { --deal-color: #b56878; --deal-pale: #ffeaed; --deal-dark: #51343c; --deal-accent: #f0bec8; --deal-pill: #f6e5e9; --deal-pill-text: #9a5263; }
 .theme-secretFascists { --deal-color: #784b4b; --deal-pale: #f3e5d7; --deal-dark: #342d2c; --deal-accent: #cf9a80; --deal-pill: #efe3dd; --deal-pill-text: #784b4b; }
 .theme-mystery { --deal-color: #44445e; --deal-pale: #ede3d2; --deal-dark: #2e2e40; --deal-accent: #c9b8de; --deal-pill: #eae8f0; --deal-pill-text: #55516c; }
+.theme-dice { --deal-color: #a76f4f; --deal-pill-text: #a76f4f; }
 .deal-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px 0; }
 .player-pill { color: var(--deal-pill-text, #e7744c); background: var(--deal-pill, #fbe8de); padding: 9px 13px; border-radius: 30px; }
 .deal-content h1, .timer-content h1 { margin-top: 17px; text-align: center; font-size: 34px; line-height: 1.1; }
@@ -306,6 +316,23 @@ button.sf-policy:active { transform: scale(.97); }
 .mm-roster p { margin-top: 10px; }
 .mm-roster div { display: flex; flex-direction: column; gap: 3px; padding: 10px 0; border-bottom: 1px solid #e8e8e1; overflow-wrap: anywhere; }
 .mm-clock { margin: 30px 0 10px; color: #44445e; font-family: Outfit, sans-serif; font-size: 48px; font-weight: 700; }
+
+.dice-screen { display: flex; flex-direction: column; }
+.dice-table { display: grid; flex: 1; place-items: center; padding: 32px 0; }
+.dice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 76px)); justify-content: center; gap: 14px; width: 100%; }
+.die { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 14px; border: 2px solid #e8dfd3; border-radius: 18px; background: #fffdf7; color: #554238; box-shadow: 0 5px 0 #e4d9cb, 0 10px 20px rgba(79, 56, 42, .1); cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.die.selected { transform: translateY(-7px); border-color: #a76f4f; box-shadow: 0 5px 0 #d9b7a0, 0 10px 20px rgba(79, 56, 42, .15); }
+.die.rolling { animation: dice-tumble .62s var(--die-delay) ease-in-out; }
+.dice-pips { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 12%; width: 100%; height: 100%; }
+.dice-pip { border-radius: 50%; background: transparent; }
+.dice-pip.visible { background: currentColor; }
+.dice-status { margin-bottom: 16px; color: #9c8b7f; font-size: 12px; text-align: center; }
+.dice-actions { margin-top: auto; }
+@keyframes dice-tumble {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); }
+  35% { transform: translateY(-20px) rotate(24deg) scale(1.08); }
+  70% { transform: translateY(-7px) rotate(-12deg) scale(.96); }
+}
 
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-height: 740px) {

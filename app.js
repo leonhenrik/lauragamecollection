@@ -24,12 +24,13 @@ const games = {
   charades: { title: 'Charades', description: 'Take turns acting out a secret prompt while everyone else guesses.' },
   mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' },
   secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' },
-  mystery: { title: 'The Last Guest', description: 'Uncover a murderer hiding among the guests. For 4–10 players.' }
+  mystery: { title: 'The Last Guest', description: 'Uncover a murderer hiding among the guests. For 4–10 players.' },
+  dice: { title: 'Dices', description: 'Roll the dice, then choose which ones to throw again.' }
 };
 
 const minPlayers = 3;
 const maxPlayers = 12;
-const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, secretFascistsCount: null, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0] };
+const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, secretFascistsCount: null, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0], diceCount: 5, diceThrows: 3 };
 const customCategories = new Map();
 let secretFascistsUI;
 let mysteryUI;
@@ -176,7 +177,7 @@ function home() {
       </div>
     </header>
     <div class="home-stage">
-    <div class="section-heading"><h2>Pick your game</h2><span>01 / 08</span></div>
+    <div class="section-heading"><h2>Pick your game</h2><span>01 / 09</span></div>
     <div class="carousel" aria-label="Games">
       <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Play Spy">
         <div class="card-top"><span class="card-label">The party favourite</span></div>
@@ -217,6 +218,11 @@ function home() {
         <div class="card-top"><span class="card-label">A murder mystery</span></div>
         ${menuArtwork('mystery', '<span class="mystery-mark">?</span>')}
         <div class="card-bottom"><div><h3>The Last Guest</h3><p>Everyone has a secret.</p></div></div>
+      </button>
+      <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Play Dices">
+        <div class="card-top"><span class="card-label">Roll with it</span></div>
+        ${menuArtwork('dice', '<div class="dice-menu-art"><span></span><span></span><span></span><span></span><span></span></div>')}
+        <div class="card-bottom"><div><h3>Dices</h3><p>Choose your dice. Take your chances.</p></div></div>
       </button>
     </div>
     <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Swipe to explore &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
@@ -293,7 +299,9 @@ function setup() {
     ${topbar(game.title.toUpperCase(), 'home')}
     <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
     <div class="settings">
-      <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div>${playerWheel()}</div>
+      ${state.game !== 'dice' ? `<div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div>${playerWheel()}</div>` : ''}
+      ${state.game === 'dice' ? `<div class="setting-row"><div><span class="setting-name">Dice</span><span class="setting-caption">How many to roll</span></div>${numberWheel('dice-count', 'Number of dice', 1, 12, settings.diceCount)}</div>
+      <div class="setting-row"><div><span class="setting-name">Throws</span><span class="setting-caption">Including the first throw</span></div>${numberWheel('dice-throws', 'Number of throws including the first', 1, 10, settings.diceThrows)}</div>` : ''}
       ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div>${numberWheel('roles', `Number of ${game.rolePlural.toLowerCase()}`, 1, settings.players - 1, count)}</div>` : ''}
       ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Fascists</span><span class="setting-caption">Including the Leader</span></div>${numberWheel('roles', 'Number of fascists including the Leader', 1, Math.floor((settings.players - 1) / 2), fascists)}</div>` : ''}
       ${state.game === 'spy' ? `
@@ -304,8 +312,13 @@ function setup() {
       ${state.game === 'secretFascists' ? `<div class="sf-setup-note">Choose 5–10 players and agree on player numbers in clockwise order. The Leader is on the Fascist team. Liberals win with five Liberal policies or by eliminating the Leader. Fascists win with six Fascist policies, or if the Leader is elected Chancellor after three Fascist policies.</div>
       <details class="sf-rules"><summary>How to play</summary><p>Pass the phone privately to reveal roles. Fascists know the Leader and each other; the Leader knows their ally only with 5–6 players.</p><p>The President nominates an eligible Chancellor. Everyone still playing votes simultaneously; enter the number of yes votes. After three rejected governments, the top policy is enacted automatically and term limits reset.</p><p>An elected President privately discards one of three policies. The Chancellor privately enacts one of the remaining two. The phone announces the result and guides any presidential action. With five Fascist policies, the Chancellor may request a veto.</p></details>` : ''}
     </div>
-    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${validPlayerCount ? "You'll pass the phone to each player next." : invalidMessage}</p></div>
+    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>${state.game === 'dice' ? 'Roll the dice' : "Let's play"} <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${state.game === 'dice' ? 'The first throw rolls every die.' : validPlayerCount ? "You'll pass the phone to each player next." : invalidMessage}</p></div>
   </div></main>`;
+  if (state.game === 'dice') {
+    initNumberWheel('dice-count', 1, 12, () => settings.diceCount, value => { settings.diceCount = value; });
+    initNumberWheel('dice-throws', 1, 10, () => settings.diceThrows, value => { settings.diceThrows = value; });
+    return;
+  }
   let roleWheel;
   if (game.countKey && state.game !== 'artist') {
     roleWheel = initNumberWheel('roles', 1, settings.players - 1, () => settings[game.countKey], value => { settings[game.countKey] = value; });
@@ -388,7 +401,90 @@ function addCategory() {
   input.focus();
 }
 
+let diceGame;
+let diceRollTimer;
+let diceFrameTimer;
+
+const dicePips = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+
+function diceFace(value) {
+  return `<span class="dice-pips" aria-hidden="true">${Array.from({ length: 9 }, (_, index) => `<span class="dice-pip ${dicePips[value].includes(index) ? 'visible' : ''}"></span>`).join('')}</span>`;
+}
+
+function clearDiceTimers() {
+  clearTimeout(diceRollTimer);
+  clearInterval(diceFrameTimer);
+}
+
+function drawDice() {
+  const remaining = settings.diceThrows - diceGame.throwsUsed;
+  const canSelect = !diceGame.rolling && remaining > 0;
+  const instruction = diceGame.rolling ? 'The dice are rolling...' : remaining ? 'Tap the dice you want to throw again.' : 'Your throws are complete.';
+  app.innerHTML = `<main class="app-shell"><div class="screen dice-screen theme-dice">
+    ${topbar('DICES', 'dice-settings')}
+    <header class="page-heading"><div class="overline">Roll ${diceGame.throwsUsed} of ${settings.diceThrows}</div><h1>Let them roll.</h1><p>${instruction}</p></header>
+    <div class="dice-table">
+      <div class="dice-grid">${diceGame.values.map((value, index) => {
+        const selected = diceGame.selected.has(index);
+        const rolling = diceGame.rolling && diceGame.rollingIndices.includes(index);
+        return `<button class="die ${selected ? 'selected' : ''} ${rolling ? 'rolling' : ''}" style="--die-delay: ${index % 4 * 35}ms" data-action="dice-select" data-value="${index}" aria-label="Die ${index + 1}: ${value}" aria-pressed="${selected}" ${canSelect ? '' : 'disabled'}>${diceFace(value)}</button>`;
+      }).join('')}</div>
+    </div>
+    <p class="dice-status" role="status">${remaining} ${remaining === 1 ? 'rethrow' : 'rethrows'} left</p>
+    <div class="dice-actions">
+      ${remaining ? `<button class="primary-button" data-action="dice-roll" ${diceGame.rolling || !diceGame.selected.size ? 'disabled' : ''}>Rethrow selected <span class="icon-arrow diagonal" aria-hidden="true"></span></button>` : ''}
+      <button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="dice-new" ${diceGame.rolling ? 'disabled' : ''}>New round</button>
+      <button class="secondary-button" data-action="dice-home" ${diceGame.rolling ? 'disabled' : ''}>Back to games</button>
+    </div>
+  </div></main>`;
+}
+
+function rollDice(indices) {
+  if (diceGame.rolling || diceGame.throwsUsed >= settings.diceThrows || !indices.length) return;
+  diceGame.rolling = true;
+  diceGame.rollingIndices = indices;
+  diceGame.throwsUsed++;
+  indices.forEach(index => { diceGame.values[index] = Math.floor(Math.random() * 6) + 1; });
+  diceGame.selected.clear();
+  drawDice();
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    diceGame.rolling = false;
+    drawDice();
+    return;
+  }
+  diceFrameTimer = setInterval(() => {
+    indices.forEach(index => {
+      const die = app.querySelector(`[data-action="dice-select"][data-value="${index}"]`);
+      if (die) die.innerHTML = diceFace(Math.floor(Math.random() * 6) + 1);
+    });
+  }, 90);
+  diceRollTimer = setTimeout(() => {
+    clearDiceTimers();
+    diceGame.rolling = false;
+    drawDice();
+  }, 750);
+}
+
+function startDice() {
+  clearDiceTimers();
+  state.screen = 'dice';
+  diceGame = { values: Array(settings.diceCount).fill(1), selected: new Set(), throwsUsed: 0, rolling: false, rollingIndices: [] };
+  rollDice(diceGame.values.map((_, index) => index));
+}
+
 function startGame() {
+  if (state.game === 'dice') {
+    startDice();
+    return;
+  }
   if (state.game === 'mystery') {
     if (settings.players < 4 || settings.players > 10) throw new Error('The Last Guest requires 4 to 10 players.');
     state.screen = 'mystery';
@@ -826,6 +922,19 @@ app.addEventListener('click', event => {
   const action = button.dataset.action;
   if (action.startsWith('sf-') && state.screen === 'secret-fascists') { secretFascistsUI.handle(action, button); }
   else if (action.startsWith('mm-') && state.screen === 'mystery') { mysteryUI.handle(action, button); }
+  else if (action === 'dice-select' && state.screen === 'dice' && !diceGame.rolling && diceGame.throwsUsed < settings.diceThrows) {
+    const index = Number(button.dataset.value);
+    if (diceGame.selected.has(index)) diceGame.selected.delete(index);
+    else diceGame.selected.add(index);
+    const selected = diceGame.selected.has(index);
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+    app.querySelector('[data-action="dice-roll"]').disabled = diceGame.selected.size === 0;
+  }
+  else if (action === 'dice-roll' && state.screen === 'dice') { rollDice([...diceGame.selected]); }
+  else if (action === 'dice-new' && state.screen === 'dice' && !diceGame.rolling) { startDice(); }
+  else if (action === 'dice-settings' && state.screen === 'dice') { clearDiceTimers(); setup(); }
+  else if (action === 'dice-home' && state.screen === 'dice') { clearDiceTimers(); home(); }
   else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
   else if (action === 'minutes') { settings.minutes = Number(button.dataset.value); setup(); }

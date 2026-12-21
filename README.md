@@ -39,6 +39,10 @@ Read the introduction and pass the phone privately for role cards and dossiers. 
 
 The app assigns the murderer and unique combinations of identifiers, and the three official clues identify exactly one registered guest regardless of investigation order. At least two guests match any two clues, so every record matters. Gemini provides the setting, character flavor, secrets, and scene descriptions, but those are not evidence and can contain inconsistencies; use the app's guest register and official clues as authoritative. The case and votes live only in memory and are lost on reload. Anyone with access to the device or browser developer tools could inspect the hidden roles.
 
+## Dices
+
+Choose 1–12 dice and 1–10 total throws using the wheels. The first throw rolls every die; between subsequent throws, tap the dice you want to rethrow. Unselected dice keep their values. Start a new round to roll all the dice again with the same settings.
+
 ## Editing the word lists
 
 Edit `game-data.js` to add or replace the lists. Keep the surrounding brackets, quotes, and commas:
