@@ -21,6 +21,7 @@ function createSecretFascists(playerCount, random = Math.random) {
   const game = {
     playerCount,
     roles,
+    names: Array(playerCount).fill(''),
     alive: Array(playerCount).fill(true),
     president: Math.floor(random() * playerCount),
     chancellor: null,
@@ -54,6 +55,28 @@ function createSecretFascists(playerCount, random = Math.random) {
       if (alive) players.push(index);
       return players;
     }, []);
+  }
+
+  function playerName(player) {
+    const name = game.names[player];
+    return name || `Player ${player + 1}`;
+  }
+
+  function playerNameError(name) {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 24 || /[\u0000-\u001f\u007f]/.test(name)) {
+      return 'Enter a name of up to 24 characters.';
+    }
+    if (game.names.some((existing, player) => player !== game.rolePlayer && existing.toLowerCase() === name.trim().toLowerCase())) {
+      return 'That name is already taken. Choose a different name.';
+    }
+    return '';
+  }
+
+  function setPlayerName(name) {
+    requirePhase('role-pass');
+    const error = playerNameError(name);
+    if (error) throw new Error(error);
+    game.names[game.rolePlayer] = name.trim();
   }
 
   function eligibleChancellors() {
@@ -144,12 +167,12 @@ function createSecretFascists(playerCount, random = Math.random) {
       return {
         role: 'The Leader',
         detail: playerCount <= 6
-          ? `Your Fascist ally is Player ${allies[0] + 1}.`
+          ? `Your Fascist ally is ${playerName(allies[0])}.`
           : 'You do not know your Fascist allies.'
       };
     }
-    const otherAllies = allies.length ? ` Other Fascist ${allies.length === 1 ? 'ally' : 'allies'}: ${allies.map(index => `Player ${index + 1}`).join(', ')}.` : '';
-    return { role: 'Fascist', detail: `The Leader is Player ${leader + 1}.${otherAllies}` };
+    const otherAllies = allies.length ? ` Other Fascist ${allies.length === 1 ? 'ally' : 'allies'}: ${allies.map(playerName).join(', ')}.` : '';
+    return { role: 'Fascist', detail: `The Leader is ${playerName(leader)}.${otherAllies}` };
   }
 
   function revealRole() {
@@ -182,7 +205,7 @@ function createSecretFascists(playerCount, random = Math.random) {
     game.lastPresident = game.president;
     game.lastChancellor = game.chancellor;
     if (game.fascist >= 3 && game.roles[game.chancellor] === 'leader') {
-      win('Fascists', 'The Leader was elected Chancellor after three Fascist policies.');
+      win('Fascists', `${playerName(game.chancellor)} is the Leader and was elected Chancellor after three Fascist policies.`);
       return;
     }
     prepareDeck();
@@ -276,14 +299,14 @@ function createSecretFascists(playerCount, random = Math.random) {
       game.specialReturn = game.president;
       game.president = player;
       game.chancellor = null;
-      announce(`Player ${player + 1} will lead the special election.`, 'nominate');
+      announce(`${playerName(player)} will lead the special election.`, 'nominate');
     } else if (game.power === 'execute') {
       game.alive[player] = false;
       if (game.roles[player] === 'leader') {
-        win('Liberals', `Player ${player + 1} was the Leader.`);
+        win('Liberals', `${playerName(player)} was the Leader.`);
       } else {
         nextPresident();
-        announce(`Player ${player + 1} was eliminated and is not the Leader. Their party remains secret.`, 'nominate');
+        announce(`${playerName(player)} was eliminated and is not the Leader. Their party remains secret.`, 'nominate');
       }
     } else {
       throw new Error('No player-selection power is active.');
@@ -297,7 +320,7 @@ function createSecretFascists(playerCount, random = Math.random) {
   }
 
   return {
-    game, livingPlayers, eligibleChancellors, eligibleTargets, roleDetails,
+    game, livingPlayers, eligibleChancellors, eligibleTargets, roleDetails, playerName, playerNameError, setPlayerName,
     revealRole, finishRole, nominate, vote, continueResult, revealPrivate, concealPrivate,
     discardPolicy, enactPolicy, requestVeto, respondVeto, chooseTarget, finishPrivatePower
   };

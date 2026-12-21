@@ -247,6 +247,16 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .elimination-action { margin-top: auto; padding-top: 28px; }
 
 .sf-screen { display: flex; flex-direction: column; }
+.sf-role-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 0; }
+.sf-role-content h1 { margin-top: 17px; text-align: center; font-size: 34px; line-height: 1.1; }
+.sf-role-content > p:not(.sf-name-error) { max-width: 290px; margin-top: 11px; text-align: center; color: #96978e; font-size: 13px; line-height: 1.5; }
+.sf-name-label { align-self: stretch; margin: 20px 0 7px; font-size: 13px; font-weight: 700; }
+.sf-name-input { width: 100%; padding: 12px 14px; border: 1px solid #deded7; border-radius: 12px; background: #fff; color: #252624; font: inherit; font-size: 16px; }
+.sf-name-input:focus-visible { outline: 2px solid #eb693e; outline-offset: 2px; }
+.sf-name-error { align-self: stretch; min-height: 18px; color: #9c503a; font-size: 12px; }
+.sf-role-flip { margin-top: 12px; }
+.sf-role-flip .face-back small { max-width: 220px; max-height: 48%; overflow-y: auto; overflow-wrap: anywhere; font-size: 11px; }
+.sf-role-content > p.sf-role-note { font-size: 11px; }
 .sf-setup-note { margin-top: 24px; padding: 18px; border-radius: 16px; background: #efe3dd; color: #704b48; font-size: 13px; line-height: 1.55; }
 .sf-rules { margin-top: 18px; color: #62635d; font-size: 13px; line-height: 1.55; }
 .sf-rules summary { color: #292a27; font-family: Outfit, sans-serif; font-weight: 700; cursor: pointer; }
@@ -269,8 +279,15 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .sf-choice { width: 100%; padding: 15px; border: 1px solid #deded7; border-radius: 14px; background: #fffefa; color: #292a27; font: inherit; font-weight: 600; text-align: left; }
 button.sf-choice { cursor: pointer; }
 .sf-choice.selected { border-color: #784b4b; box-shadow: inset 0 0 0 1px #784b4b; }
-.sf-choice.liberal { background: #e1eef2; border-color: #bdd2db; color: #315d70; }
-.sf-choice.fascist { background: #f3e4de; border-color: #dfbbb1; color: #803f39; }
+.sf-policy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 10px; margin-top: 24px; }
+.sf-policy { display: flex; min-width: 0; min-height: 156px; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 14px 8px; border: 2px solid transparent; border-radius: 17px; text-align: center; font: inherit; font-size: 12px; line-height: 1.3; }
+button.sf-policy { cursor: pointer; transition: transform .2s, box-shadow .2s; }
+button.sf-policy:active { transform: scale(.97); }
+.sf-policy.liberal { background: #e1eef2; border-color: #bdd2db; color: #315d70; }
+.sf-policy.fascist { background: #f3e4de; border-color: #dfbbb1; color: #803f39; }
+.sf-policy.selected { border-color: currentColor; box-shadow: 0 0 0 2px currentColor; transform: translateY(-4px); }
+.sf-policy-icon { display: grid; place-items: center; width: 58px; height: 58px; border: 1px solid currentColor; border-radius: 50%; }
+.sf-policy-icon svg { width: 34px; height: 34px; }
 .sf-votes { width: 100%; margin-top: 10px; padding: 14px; border: 1px solid #deded7; border-radius: 12px; background: #fffefa; color: #292a27; font: inherit; font-size: 16px; }
 .sf-note { margin-top: 10px; color: #85867d; font-size: 12px; line-height: 1.5; }
 .sf-actions { margin-top: auto; padding-top: 30px; }

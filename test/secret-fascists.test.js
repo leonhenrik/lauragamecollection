@@ -25,6 +25,31 @@ test('roles and private knowledge match each player count', () => {
   assert.throws(() => createGame(11), /5 to 10/);
 });
 
+test('player names are validated, retained, and used in role knowledge and results', () => {
+  const engine = createGame(5, () => 0.37);
+  assert.throws(() => engine.setPlayerName('   '), /Enter a name/);
+  assert.throws(() => engine.setPlayerName('x'.repeat(25)), /Enter a name/);
+  engine.setPlayerName('  Alex  ');
+  assert.equal(engine.playerName(0), 'Alex');
+  engine.revealRole();
+  engine.concealPrivate();
+  assert.equal(engine.game.names[0], 'Alex');
+  engine.revealRole();
+  engine.finishRole();
+  assert.throws(() => engine.setPlayerName('alex'), /already taken/);
+  engine.setPlayerName('Robin');
+  assert.equal(engine.playerName(1), 'Robin');
+  const fascist = engine.game.roles.indexOf('fascist');
+  const leader = engine.game.roles.indexOf('leader');
+  engine.game.names[leader] = 'Sam';
+  assert.match(engine.roleDetails(fascist).detail, /Sam/);
+  engine.game.president = (leader + 1) % 5;
+  engine.game.phase = 'power-select';
+  engine.game.power = 'execute';
+  engine.chooseTarget(leader);
+  assert.equal(engine.game.winReason, 'Sam was the Leader.');
+});
+
 test('elected government privately passes three then two policies', () => {
   const engine = gameFor();
   const state = engine.game;

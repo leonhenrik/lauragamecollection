@@ -44,7 +44,7 @@ In Charades, pass the phone to each player to privately reveal and hide their pr
 
 ## Secret Fascists
 
-Play with 5–10 players seated in player-number order. Pass the phone privately to reveal each role. Fascists know each other and the Leader; the Leader knows their ally only in games of 5–6. The Leader is on the Fascist team.
+Play with 5–10 players seated in player-number order. Pass the phone privately so each player can enter a distinct name and flip their role card. Allies who have not yet entered their names are identified by player number. Fascists know each other and the Leader; the Leader knows their ally only in games of 5–6. The Leader is on the Fascist team.
 
 The President nominates an eligible Chancellor. All active players vote simultaneously away from the phone; enter the number of yes votes. More than half are needed. The last elected Chancellor cannot be nominated, and neither can the last President while more than five players remain. Three rejected governments automatically enact the next policy and clear term limits; an automatically enacted policy grants no power.
 

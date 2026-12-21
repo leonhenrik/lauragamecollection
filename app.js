@@ -318,7 +318,7 @@ function startGame() {
   if (state.game === 'secretFascists') {
     if (settings.players < 5 || settings.players > 10) throw new Error('Secret Fascists requires 5 to 10 players.');
     state.screen = 'secret-fascists';
-    secretFascistsUI = createSecretFascistsUI({ app, topbar, home: () => { secretFascistsUI = null; home(); } });
+    secretFascistsUI = createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { secretFascistsUI = null; home(); } });
     secretFascistsUI.start(settings.players);
     return;
   }
@@ -377,7 +377,8 @@ function gameLogo() {
     undercover: artwork('undercover'),
     artist: artwork('artist'),
     charades: artwork('sparkle'),
-    mostLikely: artwork('arrow')
+    mostLikely: artwork('arrow'),
+    secretFascists: artwork('sparkle')
   };
   return logos[state.game];
 }
