@@ -423,6 +423,42 @@ function clearDiceTimers() {
   clearInterval(diceFrameTimer);
 }
 
+function diePositionStyle(position) {
+  return `left: calc(${position.x} * (100% - var(--die-size))); top: calc(${position.y} * (100% - var(--die-size))); --rot: ${position.rotation}deg`;
+}
+
+// Scatters the given dice over the table without overlapping the others, then applies the new positions to the DOM.
+function placeDice(indices) {
+  const table = app.querySelector('.dice-table');
+  if (!table) return;
+  const width = table.clientWidth;
+  const height = table.clientHeight;
+  const size = Math.round(Math.min(130, Math.max(52, Math.sqrt(width * height * 0.26 / diceGame.values.length)), width * 0.45, height * 0.45));
+  diceGame.size = size;
+  table.style.setProperty('--die-size', `${size}px`);
+  const freeWidth = Math.max(1, width - size);
+  const freeHeight = Math.max(1, height - size);
+  const minDistance = size * 1.2;
+  const placed = diceGame.positions.filter((_, index) => !indices.includes(index));
+  const distance = (a, b) => Math.hypot((a.x - b.x) * freeWidth, (a.y - b.y) * freeHeight);
+  indices.forEach(index => {
+    let best;
+    let bestGap = -1;
+    for (let attempt = 0; attempt < 250 && bestGap < minDistance; attempt++) {
+      const candidate = { x: Math.random(), y: Math.random() };
+      const gap = placed.reduce((smallest, other) => Math.min(smallest, distance(candidate, other)), Infinity);
+      if (gap > bestGap) { best = candidate; bestGap = gap; }
+    }
+    const previous = diceGame.positions[index];
+    const direction = Math.random() < 0.5 ? -1 : 1;
+    best.rotation = Math.round(previous.rotation / 360) * 360 + direction * 360 + (Math.random() - 0.5) * 40;
+    diceGame.positions[index] = best;
+    placed.push(best);
+    const die = table.querySelector(`[data-value="${index}"]`);
+    if (die) die.style.cssText = diePositionStyle(best);
+  });
+}
+
 function drawDice() {
   const remaining = settings.diceThrows - diceGame.throwsUsed;
   const canSelect = !diceGame.rolling && remaining > 0;
@@ -430,18 +466,14 @@ function drawDice() {
   app.innerHTML = `<main class="app-shell"><div class="screen dice-screen theme-dice">
     ${topbar('DICES', 'dice-settings')}
     <header class="page-heading"><div class="overline">Roll ${diceGame.throwsUsed} of ${settings.diceThrows}</div><h1>Let them roll.</h1><p>${instruction}</p></header>
-    <div class="dice-table">
-      <div class="dice-grid">${diceGame.values.map((value, index) => {
-        const selected = diceGame.selected.has(index);
-        const rolling = diceGame.rolling && diceGame.rollingIndices.includes(index);
-        return `<button class="die ${selected ? 'selected' : ''} ${rolling ? 'rolling' : ''}" style="--die-delay: ${index % 4 * 35}ms" data-action="dice-select" data-value="${index}" aria-label="Die ${index + 1}: ${value}" aria-pressed="${selected}" ${canSelect ? '' : 'disabled'}>${diceFace(value)}</button>`;
-      }).join('')}</div>
-    </div>
+    <div class="dice-table" style="--die-size: ${diceGame.size}px">${diceGame.values.map((value, index) => {
+      const selected = diceGame.selected.has(index);
+      return `<button class="die ${selected ? 'selected' : ''}" style="${diePositionStyle(diceGame.positions[index])}" data-action="dice-select" data-value="${index}" aria-label="Die ${index + 1}: ${value}" aria-pressed="${selected}" ${canSelect ? '' : 'disabled'}>${diceFace(value)}</button>`;
+    }).join('')}</div>
     <p class="dice-status" role="status">${remaining} ${remaining === 1 ? 'rethrow' : 'rethrows'} left</p>
     <div class="dice-actions">
       ${remaining ? `<button class="primary-button" data-action="dice-roll" ${diceGame.rolling || !diceGame.selected.size ? 'disabled' : ''}>Rethrow selected <span class="icon-arrow diagonal" aria-hidden="true"></span></button>` : ''}
       <button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="dice-new" ${diceGame.rolling ? 'disabled' : ''}>New round</button>
-      <button class="secondary-button" data-action="dice-home" ${diceGame.rolling ? 'disabled' : ''}>Back to games</button>
     </div>
   </div></main>`;
 }
@@ -454,6 +486,9 @@ function rollDice(indices) {
   indices.forEach(index => { diceGame.values[index] = Math.floor(Math.random() * 6) + 1; });
   diceGame.selected.clear();
   drawDice();
+  placeDice([]);
+  app.querySelector('.dice-table').offsetWidth;
+  placeDice(indices);
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     diceGame.rolling = false;
@@ -476,7 +511,7 @@ function rollDice(indices) {
 function startDice() {
   clearDiceTimers();
   state.screen = 'dice';
-  diceGame = { values: Array(settings.diceCount).fill(1), selected: new Set(), throwsUsed: 0, rolling: false, rollingIndices: [] };
+  diceGame = { values: Array(settings.diceCount).fill(1), selected: new Set(), throwsUsed: 0, rolling: false, rollingIndices: [], size: 80, positions: Array.from({ length: settings.diceCount }, () => ({ x: 0.5, y: 0.5, rotation: 0 })) };
   rollDice(diceGame.values.map((_, index) => index));
 }
 
@@ -934,7 +969,6 @@ app.addEventListener('click', event => {
   else if (action === 'dice-roll' && state.screen === 'dice') { rollDice([...diceGame.selected]); }
   else if (action === 'dice-new' && state.screen === 'dice' && !diceGame.rolling) { startDice(); }
   else if (action === 'dice-settings' && state.screen === 'dice') { clearDiceTimers(); setup(); }
-  else if (action === 'dice-home' && state.screen === 'dice') { clearDiceTimers(); home(); }
   else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
   else if (action === 'minutes') { settings.minutes = Number(button.dataset.value); setup(); }
