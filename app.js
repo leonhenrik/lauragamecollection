@@ -141,7 +141,8 @@ function home() {
   }
   function scrollWheelTo(count) {
     const value = Math.max(minPlayers, Math.min(maxPlayers, count));
-    wheel.scrollTo({ top: (value - minPlayers) * itemHeight, behavior: 'smooth' });
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    wheel.scrollTo({ top: (value - minPlayers) * itemHeight, behavior });
   }
   wheel.scrollTop = (settings.players - minPlayers) * itemHeight;
   updateWheel();
