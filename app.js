@@ -317,8 +317,10 @@ function gameLogo() {
 function flipCard({ action, label, text, hint, frontTitle = 'Tap to reveal', frontHint = 'For your eyes only', disabled = false, revealed = false, extraClass = '' }) {
   const logo = gameLogo();
   return `<div class="flip-wrap ${extraClass}"><button class="flip-card ${revealed ? 'flipped' : ''}" data-action="${action}" aria-label="${revealed ? 'Hide your card' : 'Reveal your card'}" aria-pressed="${revealed}" ${disabled ? 'disabled' : ''}>
+    <span class="flip-inner">
     <span class="face face-front" aria-hidden="${revealed}"><span class="deal-logo" aria-hidden="true">${logo}</span><strong>${escapeHtml(frontTitle)}</strong><small>${escapeHtml(frontHint)}</small></span>
     <span class="face face-back" aria-hidden="${!revealed}"><span class="deal-logo" aria-hidden="true">${logo}</span><span class="overline">${escapeHtml(label)}</span><strong>${escapeHtml(text)}</strong><small>${escapeHtml(hint)}</small></span>
+    </span>
   </button></div>`;
 }
 
