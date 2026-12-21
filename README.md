@@ -9,6 +9,7 @@ Open `index.html` in a browser, or serve this directory with any static file ser
 On Vercel, add `GEMINI_API_KEY` as a server-side environment variable in the project settings and redeploy. Tap **+** beside the Spy categories to generate up to 50 entries; categories with fewer known entries can have shorter lists. The new category is selected automatically and stays available until the page is reloaded. Each round picks a random entry from the available list. The category name is sent to Google Gemini, so don't enter private information.
 
 Generation errors identify missing configuration, API access problems, quota limits, and temporary Gemini outages. Check the Vercel function logs for other failures.
+If an older version of the app reports an invalid category list after an update, reload the page or close and reopen the Home Screen app so it loads the latest version.
 
 The other games and built-in categories work without the API. Custom generation needs the Vercel function at `/api/generate-category`; opening `index.html` directly or using a static server alone won't run it. Use Vercel's local development tooling to test the function locally.
 
