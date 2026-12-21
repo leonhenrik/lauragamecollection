@@ -33,7 +33,7 @@ Authenticated users can call the endpoint and incur Gemini charges. If your Verc
 
 ## The Last Guest
 
-Play with 4–10 players. Choose a setting, enter distinct player names, and create a mystery. The setting and player count are sent to Gemini; player names are not. Generation requires internet, the Vercel API, and `GEMINI_API_KEY`. If generation fails, the game reports the error and lets you retry.
+Play with 4–10 players. Enter a location and distinct player names, then create a mystery. The location and player count are sent to Gemini; player names are not, so don't include private information in the location. Generation requires internet, the Vercel API, and `GEMINI_API_KEY`. If generation fails, the game reports the error and lets you retry.
 
 Read the introduction and pass the phone privately for role cards and dossiers. Each player receives a character, a secret, and a private witness clue. Innocent players must not invent case facts, but can keep secrets or refuse to answer; the murderer may lie. Introduce yourselves, then investigate three records in any order. After each discovery, choose a player to question for one minute. Finally, pass the phone around for private votes. The investigators win only if the murderer receives the most votes outright; a tie or another player receiving the most votes means the murderer escapes.
 

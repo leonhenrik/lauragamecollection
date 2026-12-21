@@ -1,5 +1,3 @@
-const SETTINGS = ['Snowed-in hotel', 'Wedding', 'Luxury train', 'Country manor'];
-
 module.exports = async function generateMystery(request, response) {
   response.setHeader('Cache-Control', 'no-store');
   if (request.method !== 'POST') {
@@ -7,9 +5,10 @@ module.exports = async function generateMystery(request, response) {
     return response.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const { setting, players } = request.body || {};
-  if (!SETTINGS.includes(setting) || !Number.isInteger(players) || players < 4 || players > 10) {
-    return response.status(400).json({ error: 'Choose a setting and 4–10 players.' });
+  const { players } = request.body || {};
+  const setting = typeof request.body?.setting === 'string' ? request.body.setting.trim() : '';
+  if (!setting || setting.length > 80 || /[\u0000-\u001f\u007f]/.test(setting) || !Number.isInteger(players) || players < 4 || players > 10) {
+    return response.status(400).json({ error: 'Enter a location of up to 80 characters and choose 4–10 players.' });
   }
   if (!process.env.GEMINI_API_KEY) {
     return response.status(503).json({ error: 'Mystery generation is not configured.' });

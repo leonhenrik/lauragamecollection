@@ -305,12 +305,20 @@ button.sf-policy:active { transform: scale(.97); }
 .sf-role-list div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e8e8e1; font-size: 13px; }
 .mm-names { display: grid; gap: 14px; margin-top: 24px; }
 .mm-names label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
+.mm-setting { margin-top: 10px; }
 .mm-error { min-height: 18px; margin-top: 10px; color: #9c503a; font-size: 12px; }
 .mm-loading { margin-top: 28px; color: #55516c; }
 .mm-panel { width: 100%; margin-top: 16px; padding: 18px; border-radius: 16px; background: #eae8f0; color: #44445e; }
 .mm-panel span { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .mm-panel p { margin-top: 8px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .mm-dossier { width: 100%; }
+.mm-role-summary { margin-top: 22px; padding: 20px; border-radius: 18px; background: #44445e; color: #fffaf0; }
+.mm-role-summary span { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.mm-role-summary strong { display: block; margin-top: 8px; font-family: Outfit, sans-serif; font-size: 24px; }
+.mm-role-summary p { margin-top: 7px; font-size: 13px; line-height: 1.5; }
+.mm-dossier-section { margin-top: 28px; }
+.mm-dossier-section h2 { font-size: 20px; letter-spacing: -.5px; }
+.mm-dossier-section .mm-panel { margin-top: 10px; }
 .mm-roster { margin-top: 22px; color: #62635d; font-size: 12px; line-height: 1.5; }
 .mm-roster summary { color: #292a27; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
 .mm-roster p { margin-top: 10px; }
