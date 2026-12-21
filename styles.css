@@ -139,10 +139,6 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .setting-row { padding: 18px 0; border-bottom: 1px solid #e8e8e1; }
 .setting-name { font-family: Outfit, sans-serif; font-weight: 600; font-size: 16px; }
 .setting-caption { display: block; margin-top: 6px; color: #aaa9a1; font-size: 9px; letter-spacing: 1px; }
-.stepper { display: flex; align-items: center; gap: 18px; }
-.stepper button { width: 34px; height: 34px; border: 1px solid #deded7; border-radius: 50%; background: transparent; font-size: 20px; line-height: 1; color: #343531; cursor: pointer; }
-.stepper button:disabled { opacity: .3; }
-.stepper output { min-width: 14px; text-align: center; font-weight: 700; font-size: 14px; }
 .option-section { margin-top: 24px; }
 .option-section .setting-name { display: block; margin-bottom: 12px; }
 .options { display: flex; flex-wrap: wrap; gap: 8px; }

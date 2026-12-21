@@ -90,48 +90,77 @@ function topbar(title, backAction) {
   return `<div class="topbar"><button class="icon-button" data-action="${backAction}" aria-label="Go back"><span class="icon-arrow left" aria-hidden="true"></span></button><span class="topbar-title">${title}</span><span class="topbar-spacer"></span></div>`;
 }
 
-function playerWheel() {
+function numberWheel(kind, label, min, max, value) {
   return `<div class="player-wheel-frame">
-    <div class="player-wheel" role="spinbutton" tabindex="0" aria-label="Number of players" aria-valuemin="${minPlayers}" aria-valuemax="${maxPlayers}" aria-valuenow="${settings.players}">
-      ${Array.from({ length: maxPlayers - minPlayers + 1 }, (_, index) => `<div class="player-wheel-item" data-player-value="${index + minPlayers}" aria-hidden="true">${index + minPlayers}</div>`).join('')}
+    <div class="player-wheel" data-wheel="${kind}" role="spinbutton" tabindex="0" aria-label="${label}" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${value}">
+      ${wheelItems(min, max)}
     </div>
   </div>`;
 }
 
-function initPlayerWheel(onChange = () => {}) {
-  const wheel = app.querySelector('.player-wheel');
-  const wheelItems = [...wheel.querySelectorAll('.player-wheel-item')];
-  const itemHeight = wheelItems[0].offsetHeight;
+function wheelItems(min, max) {
+  return Array.from({ length: max - min + 1 }, (_, index) => `<div class="player-wheel-item" data-wheel-value="${index + min}" aria-hidden="true">${index + min}</div>`).join('');
+}
+
+function playerWheel() {
+  return numberWheel('players', 'Number of players', minPlayers, maxPlayers, settings.players);
+}
+
+function initNumberWheel(kind, min, max, getValue, setValue) {
+  const wheel = app.querySelector(`[data-wheel="${kind}"]`);
+  const itemHeight = wheel.querySelector('.player-wheel-item').offsetHeight;
+
+  function showValue(value) {
+    wheel.setAttribute('aria-valuenow', String(value));
+    wheel.querySelectorAll('.player-wheel-item').forEach(item => item.classList.toggle('selected', Number(item.dataset.wheelValue) === value));
+  }
+
   function updateWheel() {
     if (!wheel.isConnected) return;
-    const previousPlayers = settings.players;
-    setPlayers(minPlayers + Math.round(wheel.scrollTop / itemHeight));
-    wheel.setAttribute('aria-valuenow', String(settings.players));
-    wheelItems.forEach(item => item.classList.toggle('selected', Number(item.dataset.playerValue) === settings.players));
-    if (settings.players !== previousPlayers) onChange();
+    const value = Math.max(min, Math.min(max, min + Math.round(wheel.scrollTop / itemHeight)));
+    if (value !== getValue()) setValue(value);
+    showValue(getValue());
   }
+
   function scrollWheelTo(count) {
-    const value = Math.max(minPlayers, Math.min(maxPlayers, count));
+    const value = Math.max(min, Math.min(max, count));
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    wheel.scrollTo({ top: (value - minPlayers) * itemHeight, behavior });
+    wheel.scrollTo({ top: (value - min) * itemHeight, behavior });
   }
-  wheel.scrollTop = (settings.players - minPlayers) * itemHeight;
-  updateWheel();
+
+  function syncRange(newMax) {
+    max = newMax;
+    wheel.setAttribute('aria-valuemax', String(max));
+    wheel.innerHTML = wheelItems(min, max);
+    wheel.scrollTop = (getValue() - min) * itemHeight;
+    showValue(getValue());
+  }
+
+  wheel.scrollTop = (getValue() - min) * itemHeight;
+  showValue(getValue());
   wheel.addEventListener('scroll', updateWheel, { passive: true });
   wheel.addEventListener('click', event => {
-    const item = event.target.closest('[data-player-value]');
-    if (item) scrollWheelTo(Number(item.dataset.playerValue));
+    const item = event.target.closest('[data-wheel-value]');
+    if (item) scrollWheelTo(Number(item.dataset.wheelValue));
   });
   wheel.addEventListener('keydown', event => {
     let value;
-    if (event.key === 'ArrowUp' || event.key === 'ArrowRight') value = settings.players + 1;
-    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') value = settings.players - 1;
-    else if (event.key === 'Home') value = minPlayers;
-    else if (event.key === 'End') value = maxPlayers;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowRight') value = getValue() + 1;
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') value = getValue() - 1;
+    else if (event.key === 'Home') value = min;
+    else if (event.key === 'End') value = max;
     else return;
     event.preventDefault();
-    wheel.scrollTop = (Math.max(minPlayers, Math.min(maxPlayers, value)) - minPlayers) * itemHeight;
+    wheel.scrollTop = (Math.max(min, Math.min(max, value)) - min) * itemHeight;
     updateWheel();
+  });
+  return { syncRange };
+}
+
+function initPlayerWheel(onChange = () => {}) {
+  initNumberWheel('players', minPlayers, maxPlayers, () => settings.players, value => {
+    setPlayers(value);
+    onChange();
   });
 }
 
@@ -265,8 +294,8 @@ function setup() {
     <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
     <div class="settings">
       <div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div>${playerWheel()}</div>
-      ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div><div class="stepper"><button data-action="role-minus" aria-label="Remove ${game.role.toLowerCase()}" ${count <= 1 ? 'disabled' : ''}>−</button><output>${count}</output><button data-action="role-plus" aria-label="Add ${game.role.toLowerCase()}" ${count >= settings.players - 1 ? 'disabled' : ''}>+</button></div></div>` : ''}
-      ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Fascists</span><span class="setting-caption">Including the Leader</span></div><div class="stepper"><button data-action="fascists-minus" aria-label="Remove fascist" ${fascists <= 1 ? 'disabled' : ''}>−</button><output>${fascists}</output><button data-action="fascists-plus" aria-label="Add fascist" ${fascists >= Math.floor((settings.players - 1) / 2) ? 'disabled' : ''}>+</button></div></div>` : ''}
+      ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div>${numberWheel('roles', `Number of ${game.rolePlural.toLowerCase()}`, 1, settings.players - 1, count)}</div>` : ''}
+      ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Fascists</span><span class="setting-caption">Including the Leader</span></div>${numberWheel('roles', 'Number of fascists including the Leader', 1, Math.floor((settings.players - 1) / 2), fascists)}</div>` : ''}
       ${state.game === 'spy' ? `
       <div class="option-section"><span class="setting-name">Game length</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} min</button>`).join('')}</div></div>
       <div class="option-section"><span class="setting-name">Category</span><div class="options">${[...Object.keys(categories), ...customCategories.keys()].map(name => `<button class="option ${settings.category === name ? 'selected' : ''}" data-action="category" data-value="${escapeHtml(name)}" aria-pressed="${settings.category === name}">${escapeHtml(name)}</button>`).join('')}<button class="option category-add" data-action="add-category" aria-label="Add a category">+</button></div></div>` : ''}
@@ -277,19 +306,14 @@ function setup() {
     </div>
     <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>Let's play <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${validPlayerCount ? "You'll pass the phone to each player next." : invalidMessage}</p></div>
   </div></main>`;
+  let roleWheel;
+  if (game.countKey && state.game !== 'artist') {
+    roleWheel = initNumberWheel('roles', 1, settings.players - 1, () => settings[game.countKey], value => { settings[game.countKey] = value; });
+  } else if (state.game === 'secretFascists') {
+    roleWheel = initNumberWheel('roles', 1, Math.floor((settings.players - 1) / 2), secretFascistsCount, value => { settings.secretFascistsCount = value; });
+  }
   initPlayerWheel(() => {
-    if (game.countKey && state.game !== 'artist') {
-      const count = settings[game.countKey];
-      app.querySelector('[data-action="role-minus"]').disabled = count <= 1;
-      app.querySelector('[data-action="role-plus"]').disabled = count >= settings.players - 1;
-      app.querySelector('[data-action="role-minus"]').parentElement.querySelector('output').textContent = count;
-    }
-    if (state.game === 'secretFascists') {
-      const fascists = secretFascistsCount();
-      app.querySelector('[data-action="fascists-minus"]').disabled = fascists <= 1;
-      app.querySelector('[data-action="fascists-plus"]').disabled = fascists >= Math.floor((settings.players - 1) / 2);
-      app.querySelector('[data-action="fascists-minus"]').parentElement.querySelector('output').textContent = fascists;
-    }
+    if (roleWheel) roleWheel.syncRange(state.game === 'secretFascists' ? Math.floor((settings.players - 1) / 2) : settings.players - 1);
     if (state.game === 'secretFascists' || state.game === 'mystery') {
       const valid = settings.players >= (state.game === 'mystery' ? 4 : 5) && settings.players <= 10;
       app.querySelector('[data-action="start"]').disabled = !valid;
@@ -804,10 +828,6 @@ app.addEventListener('click', event => {
   else if (action.startsWith('mm-') && state.screen === 'mystery') { mysteryUI.handle(action, button); }
   else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
-  else if (action === 'fascists-minus') { settings.secretFascistsCount = Math.max(1, secretFascistsCount() - 1); setup(); }
-  else if (action === 'fascists-plus') { settings.secretFascistsCount = Math.min(Math.floor((settings.players - 1) / 2), secretFascistsCount() + 1); setup(); }
-  else if (action === 'role-minus') { settings[games[state.game].countKey]--; setup(); }
-  else if (action === 'role-plus') { settings[games[state.game].countKey]++; setup(); }
   else if (action === 'minutes') { settings.minutes = Number(button.dataset.value); setup(); }
   else if (action === 'category') { settings.category = button.dataset.value; setup(); }
   else if (action === 'add-category') { addCategory(); }

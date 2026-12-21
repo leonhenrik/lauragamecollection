@@ -18,7 +18,7 @@ Redeploy after setting or changing these values. Missing or invalid authenticati
 
 This protection only applies to requests served by this Vercel deployment. Other deployments, static hosts, locally opened files, and copies previously downloaded by visitors are not protected by it. Routing Middleware runs on every request and may incur Vercel usage.
 
-Set the number of players with the swipeable wheel on the main menu; it carries over to every game and can also be changed with the same wheel in each game's settings.
+Set the number of players with the swipeable wheel on the main menu; it carries over to every game and can also be changed with the same wheel in each game's settings. Use the other wheels to set role counts where available.
 
 ### AI-generated Spy categories
 
