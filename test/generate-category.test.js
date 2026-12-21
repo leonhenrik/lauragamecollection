@@ -30,6 +30,7 @@ test('category endpoint validates input and generated lists', async () => {
 
     const words = Array.from({ length: 50 }, (_, index) => `Entry ${index}`);
     global.fetch = async (url, options) => {
+      assert.match(url, /models\/gemini-3\.5-flash-lite:generateContent$/);
       const request = JSON.parse(options.body);
       assert.equal(request.generationConfig.responseJsonSchema.minItems, 50);
       assert.equal(request.generationConfig.responseJsonSchema.maxItems, 50);
@@ -50,6 +51,17 @@ test('category endpoint validates input and generated lists', async () => {
     result = response();
     await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
     assert.equal(result.statusCode, 502);
+    assert.match(result.body.error, /quota limit/i);
+
+    global.fetch = async () => ({ ok: false, status: 403 });
+    result = response();
+    await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
+    assert.match(result.body.error, /API key or its access/i);
+
+    global.fetch = async () => ({ ok: false, status: 503 });
+    result = response();
+    await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
+    assert.match(result.body.error, /temporarily unavailable/i);
 
     delete process.env.GEMINI_API_KEY;
     result = response();

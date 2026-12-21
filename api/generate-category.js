@@ -15,7 +15,7 @@ module.exports = async function generateCategory(request, response) {
   }
 
   try {
-    const geminiResponse = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+    const geminiResponse = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
       body: JSON.stringify({
@@ -29,7 +29,15 @@ module.exports = async function generateCategory(request, response) {
     });
     if (!geminiResponse.ok) {
       console.error(`Gemini category generation failed with status ${geminiResponse.status}.`);
-      return response.status(502).json({ error: 'Could not generate this category. Please try again.' });
+      let error = 'Could not generate this category. Please try again.';
+      if (geminiResponse.status === 401 || geminiResponse.status === 403) {
+        error = 'Gemini rejected the API key or its access. Check GEMINI_API_KEY and its API access in Google AI Studio.';
+      } else if (geminiResponse.status === 429) {
+        error = 'Gemini is at its request or quota limit. Check your Gemini API quota and try again later.';
+      } else if (geminiResponse.status >= 500) {
+        error = 'Gemini is temporarily unavailable. Please try again later.';
+      }
+      return response.status(502).json({ error });
     }
 
     const result = await geminiResponse.json();
