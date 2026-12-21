@@ -1,8 +1,9 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { next } from '@vercel/functions';
 
 const COOKIE_NAME = '__Host-laura_session';
-const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const COOKIE_SECONDS = 400 * 24 * 60 * 60;
+const LEGACY_SESSION_SECONDS = 30 * 24 * 60 * 60;
 const LOGIN_PATH = '/auth/login';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -63,27 +64,39 @@ function redirectTo(path: string, cookie?: string): Response {
   return new Response(null, { status: 303, headers });
 }
 
-function signature(expiry: string, password: string, secret: string): string {
+function signature(value: string, password: string, secret: string): string {
   const key = createHmac('sha256', Buffer.from(secret, 'hex')).update(password).digest();
-  return createHmac('sha256', key).update(expiry).digest('hex');
+  return createHmac('sha256', key).update(value).digest('hex');
 }
 
-function hasSession(request: Request, password: string, secret: string): boolean {
+function newSession(password: string, secret: string): string {
+  const value = `v2.${randomBytes(32).toString('hex')}`;
+  return `${value}.${signature(value, password, secret)}`;
+}
+
+function sessionCookie(token: string): string {
+  return `${COOKIE_NAME}=${token}; Path=/; Max-Age=${COOKIE_SECONDS}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+function getSession(request: Request, password: string, secret: string): string | null {
   const cookies = (request.headers.get('cookie') || '').split(';')
     .map((cookie) => cookie.trim())
     .filter((cookie) => cookie.startsWith(`${COOKIE_NAME}=`));
-  if (cookies.length !== 1) return false;
+  if (cookies.length !== 1) return null;
 
   const token = cookies[0].slice(COOKIE_NAME.length + 1);
-  const match = /^([0-9]{10})\.([a-f0-9]{64})$/.exec(token);
-  if (!match) return false;
-  const expiry = Number(match[1]);
-  const now = Math.floor(Date.now() / 1000);
-  if (expiry <= now || expiry > now + SESSION_SECONDS) return false;
-
+  const match = /^(v2\.[a-f0-9]{64}|[0-9]{10})\.([a-f0-9]{64})$/.exec(token);
+  if (!match) return null;
+  const legacy = !match[1].startsWith('v2.');
+  if (legacy) {
+    const expiry = Number(match[1]);
+    const now = Math.floor(Date.now() / 1000);
+    if (expiry <= now || expiry > now + LEGACY_SESSION_SECONDS) return null;
+  }
   const actual = Buffer.from(match[2], 'hex');
   const expected = Buffer.from(signature(match[1], password, secret), 'hex');
-  return timingSafeEqual(actual, expected);
+  if (!timingSafeEqual(actual, expected)) return null;
+  return legacy ? newSession(password, secret) : token;
 }
 
 export default async function proxy(request: Request): Promise<Response> {
@@ -101,9 +114,9 @@ export default async function proxy(request: Request): Promise<Response> {
     return next();
   }
 
-  const authenticated = hasSession(request, password, secret);
+  const session = getSession(request, password, secret);
   if (url.pathname === LOGIN_PATH) {
-    if (request.method === 'GET') return authenticated ? redirectTo('/') : loginPage();
+    if (request.method === 'GET') return session ? redirectTo('/', sessionCookie(session)) : loginPage();
     if (request.method !== 'POST') {
       return new Response('Method not allowed', { status: 405, headers: { ...NO_STORE, Allow: 'GET, POST' } });
     }
@@ -125,12 +138,10 @@ export default async function proxy(request: Request): Promise<Response> {
     const expected = createHash('sha256').update(password).digest();
     if (!timingSafeEqual(actual, expected)) return loginPage(true);
 
-    const expiry = String(Math.floor(Date.now() / 1000) + SESSION_SECONDS);
-    const token = `${expiry}.${signature(expiry, password, secret)}`;
-    return redirectTo('/', `${COOKIE_NAME}=${token}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Lax`);
+    return redirectTo('/', sessionCookie(newSession(password, secret)));
   }
 
-  if (!authenticated) {
+  if (!session) {
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
       return Response.json({ error: 'Authentication required.' }, { status: 401, headers: NO_STORE });
     }
@@ -141,5 +152,5 @@ export default async function proxy(request: Request): Promise<Response> {
     return new Response('Forbidden', { status: 403, headers: NO_STORE });
   }
 
-  return next({ headers: NO_STORE });
+  return next({ headers: { ...NO_STORE, 'Set-Cookie': sessionCookie(session) } });
 }
