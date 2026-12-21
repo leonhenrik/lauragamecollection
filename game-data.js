@@ -507,9 +507,7 @@ const undercoverPairs =[
   // Weirdly specific and potentially hilarious
   ['A cult', 'A pyramid scheme'],
   ['A bachelor party', 'A funeral'],
-  ['A TED Talk', 'A cult sermon'],
   ['LinkedIn', 'Tinder'],
-  ['A TED Talk', 'A YouTube apology'],
   ['A dictator', 'A school principal'],
   ['Priest', 'Wedding DJ'],
   ['Therapist', 'Fortune teller'],
