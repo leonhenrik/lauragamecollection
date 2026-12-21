@@ -24,7 +24,6 @@ const games = {
   charades: { title: 'Charades', description: 'Take turns acting out a secret prompt while everyone else guesses.' },
   mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' },
   secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' },
-  mystery: { title: 'Murder Mystery', description: 'Uncover a murderer hiding among the guests. For 4–10 players.' },
   dice: { title: 'Dices', description: 'Roll the dice, then choose which ones to throw again.' }
 };
 
@@ -213,11 +212,6 @@ function home() {
         <div class="card-top"><span class="card-label">Trust is on the ballot</span></div>
         ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
         <div class="card-bottom"><div><h3>Secret Fascists</h3><p>Choose carefully. Trust no one.</p></div></div>
-      </button>
-      <button class="game-card mystery-card" data-action="setup" data-game="mystery" aria-label="Play Murder Mystery">
-        <div class="card-top"><span class="card-label">A murder mystery</span></div>
-        ${menuArtwork('mystery', '<span class="mystery-mark">?</span>')}
-        <div class="card-bottom"><div><h3>Murder Mystery</h3><p>Everyone has a secret.</p></div></div>
       </button>
       <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Play Dices">
         <div class="card-top"><span class="card-label">Roll with it</span></div>
