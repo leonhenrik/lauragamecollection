@@ -126,6 +126,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .ballot-mark span { position: absolute; top: 26px; left: 36px; width: 37px; height: 20px; border-bottom: 7px solid currentColor; border-left: 7px solid currentColor; transform: rotate(-45deg); }
 .card-bottom { position: relative; z-index: 1; align-items: end; margin-top: auto; }
 .card-bottom h3 { font-size: 38px; line-height: 1; }
+.artist-card .card-bottom h3 { font-size: 30px; }
 .card-bottom p { font-size: 12px; opacity: .8; margin-top: 9px; }
 .icon-arrow { position: relative; display: inline-block; width: 14px; height: 2px; vertical-align: middle; background: currentColor; }
 .icon-arrow::after { content: ''; position: absolute; top: -4px; right: 0; width: 8px; height: 8px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }

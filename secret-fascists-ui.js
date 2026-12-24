@@ -139,7 +139,7 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
         throw new Error(`Unknown Secret Fascists phase: ${game.phase}`);
     }
 
-    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-secretFascists">${topbar('GEHEIME FASCHISTEN', 'sf-exit')}${content}</div></main>`;
+    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-secretFascists">${topbar('SECRET FASCIST', 'sf-exit')}${content}</div></main>`;
     const voteInput = app.querySelector('.sf-votes');
     if (voteInput) voteInput.addEventListener('change', () => {
       app.querySelector('[data-action="sf-confirm"]').disabled = voteInput.value === '';

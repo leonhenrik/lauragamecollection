@@ -17,13 +17,13 @@ function escapeHtml(value) {
 }
 
 const games = {
-  spy: { title: 'Der Spion', role: 'Spion', rolePlural: 'Spione', countKey: 'spies', description: 'Alle bekommen dasselbe Wort – außer den Spionen.' },
-  imposter: { title: 'Hochstapler', role: 'Hochstapler', rolePlural: 'Hochstapler', countKey: 'imposters', description: 'Alle bekommen ein Wort, nur die Hochstapler nicht. Gebt Hinweise mit einem Wort und entlarvt sie.' },
+  spy: { title: 'Spion', role: 'Spion', rolePlural: 'Spione', countKey: 'spies', description: 'Alle bekommen dasselbe Wort – außer den Spionen.' },
+  imposter: { title: 'Imposter', role: 'Hochstapler', rolePlural: 'Hochstapler', countKey: 'imposters', description: 'Alle bekommen ein Wort, nur die Hochstapler nicht. Gebt Hinweise mit einem Wort und entlarvt sie.' },
   undercover: { title: 'Undercover', role: 'Undercover', rolePlural: 'Undercover-Spieler', countKey: 'undercover', description: 'Alle bekommen ein Wort, doch manche ein anderes. Findet die Außenseiter.' },
-  artist: { title: 'Falscher Künstler', role: 'Falscher Künstler', rolePlural: 'Falsche Künstler', countKey: 'fakeArtists', description: 'Zeichnet gemeinsam – Strich für Strich. Eine Person zeichnet, ohne das Wort zu kennen.' },
+  artist: { title: 'A Fake Artist goes to New York', role: 'Falscher Künstler', rolePlural: 'Falsche Künstler', countKey: 'fakeArtists', description: 'Zeichnet gemeinsam – Strich für Strich. Eine Person zeichnet, ohne das Wort zu kennen.' },
   charades: { title: 'Pantomime', description: 'Stellt abwechselnd einen geheimen Begriff dar, während die anderen raten.' },
   mostLikely: { title: 'Wer würde am ehesten …?', description: 'Lest reihum eine Frage vor. Dann zeigen alle auf die Person, auf die sie am besten zutrifft.' },
-  secretFascists: { title: 'Geheime Faschisten', description: 'Bildet Regierungen, verabschiedet Gesetze und entlarvt die Faschisten. Für 5–10 Personen.' },
+  secretFascists: { title: 'Secret Fascist', description: 'Bildet Regierungen, verabschiedet Gesetze und entlarvt die Faschisten. Für 5–10 Personen.' },
   dice: { title: 'Würfel', description: 'Würfle und entscheide dann, welche Würfel du noch einmal wirfst.' }
 };
 
@@ -178,25 +178,25 @@ function home() {
     <div class="home-stage">
     <div class="section-heading"><h2>Such dir ein Spiel aus</h2><span>01 / 09</span></div>
     <div class="carousel" aria-label="Spiele">
-      <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Der Spion spielen">
+      <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Spion spielen">
         <div class="card-top"><span class="card-label">Der Partyklassiker</span></div>
         ${menuArtwork('spy', '<div class="eye"></div>')}
-        <div class="card-bottom"><div><h3>Der Spion</h3><p>Tarn dich und finde den Außenseiter.</p></div></div>
+        <div class="card-bottom"><div><h3>${games.spy.title}</h3><p>Tarn dich und finde den Außenseiter.</p></div></div>
       </button>
-      <button class="game-card imposter-card" data-action="setup" data-game="imposter" aria-label="Hochstapler spielen">
+      <button class="game-card imposter-card" data-action="setup" data-game="imposter" aria-label="Imposter spielen">
         <div class="card-top"><span class="card-label">Das Wortspiel</span></div>
         ${menuArtwork('imposter', '<span class="imposter-mark">?</span>')}
-        <div class="card-bottom"><div><h3>Hochstapler</h3><p>Ein bisschen Täuschung wirkt Wunder.</p></div></div>
+        <div class="card-bottom"><div><h3>${games.imposter.title}</h3><p>Ein bisschen Täuschung wirkt Wunder.</p></div></div>
       </button>
       <button class="game-card undercover-card" data-action="setup" data-game="undercover" aria-label="Undercover spielen">
         <div class="card-top"><span class="card-label">Jede Geschichte hat zwei Seiten</span></div>
         ${menuArtwork('undercover', artwork('undercover'))}
         <div class="card-bottom"><div><h3>Undercover</h3><p>Gleich, gleich – und doch anders.</p></div></div>
       </button>
-      <button class="game-card artist-card" data-action="setup" data-game="artist" aria-label="Falscher Künstler spielen">
+      <button class="game-card artist-card" data-action="setup" data-game="artist" aria-label="A Fake Artist goes to New York spielen">
         <div class="card-top"><span class="card-label">Das Zeichenspiel</span></div>
         ${menuArtwork('artist', artwork('artist'))}
-        <div class="card-bottom"><div><h3>Falscher Künstler</h3><p>in New York</p></div></div>
+        <div class="card-bottom"><div><h3>${games.artist.title}</h3></div></div>
       </button>
       <button class="game-card charades-card" data-action="setup" data-game="charades" aria-label="Pantomime spielen">
         <div class="card-top"><span class="card-label">Taten sagen mehr als Worte</span></div>
@@ -208,10 +208,10 @@ function home() {
         ${menuArtwork('most-likely', artwork('arrow'))}
         <div class="card-bottom"><div><h3>Wer würde am ehesten …?</h3><p>Wir kennen doch alle so jemanden.</p></div></div>
       </button>
-      <button class="game-card secret-fascists-card" data-action="setup" data-game="secretFascists" aria-label="Geheime Faschisten spielen">
+      <button class="game-card secret-fascists-card" data-action="setup" data-game="secretFascists" aria-label="Secret Fascist spielen">
         <div class="card-top"><span class="card-label">Vertrauen steht zur Wahl</span></div>
         ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
-        <div class="card-bottom"><div><h3>Geheime Faschisten</h3><p>Wähle mit Bedacht. Trau niemandem.</p></div></div>
+        <div class="card-bottom"><div><h3>${games.secretFascists.title}</h3><p>Wähle mit Bedacht. Trau niemandem.</p></div></div>
       </button>
       <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Würfelspiel spielen">
         <div class="card-top"><span class="card-label">Würfel dein Glück</span></div>
@@ -287,7 +287,7 @@ function setup() {
   const count = settings[game.countKey];
   const validPlayerCount = state.game === 'secretFascists' ? settings.players >= 5 && settings.players <= 10 :
     state.game === 'mystery' ? settings.players >= 4 && settings.players <= 10 : true;
-  const invalidMessage = state.game === 'mystery' ? 'Für das Krimispiel braucht ihr 4–10 Spieler.' : 'Für Geheime Faschisten braucht ihr 5–10 Spieler.';
+  const invalidMessage = state.game === 'mystery' ? 'Für das Krimispiel braucht ihr 4–10 Spieler.' : 'Für Secret Fascist braucht ihr 5–10 Spieler.';
   const fascists = secretFascistsCount();
   app.innerHTML = `<main class="app-shell"><div class="screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
@@ -522,7 +522,7 @@ function startGame() {
     return;
   }
   if (state.game === 'secretFascists') {
-    if (settings.players < 5 || settings.players > 10) throw new Error('Für Geheime Faschisten braucht ihr 5 bis 10 Spieler.');
+    if (settings.players < 5 || settings.players > 10) throw new Error('Für Secret Fascist braucht ihr 5 bis 10 Spieler.');
     state.screen = 'secret-fascists';
     secretFascistsUI = createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { secretFascistsUI = null; home(); } });
     secretFascistsUI.start(settings.players, secretFascistsCount());
@@ -735,7 +735,7 @@ function drawingScreen() {
   const drawn = state.strokes.length > state.drawingTurn;
   if (!isPhone) {
     app.innerHTML = `<main class="app-shell"><div class="screen timer-screen theme-artist">
-      ${topbar('FALSCHER KÜNSTLER', 'home')}
+      ${topbar(games.artist.title.toUpperCase(), 'home')}
       <div class="timer-content"><div class="player-pill">Papier und Stift</div><h1>Setz den ersten Strich.</h1><p>Zeichnet reihum je eine Linie zum selben Bild. Geht zweimal herum und stimmt dann ab, wer der falsche Künstler ist.</p></div>
       <div class="timer-action"><button class="primary-button" data-action="drawing-vote">Abstimmung starten <span class="icon-arrow" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">Spiel beenden</button></div>
     </div></main>`;
@@ -743,7 +743,7 @@ function drawingScreen() {
   }
 
   app.innerHTML = `<main class="app-shell"><div class="screen drawing-screen theme-artist">
-    ${topbar('FALSCHER KÜNSTLER', complete ? 'drawing-vote' : 'home')}
+    ${topbar(games.artist.title.toUpperCase(), complete ? 'drawing-vote' : 'home')}
     <div class="drawing-heading"><div><div class="overline">${complete ? 'Fertige Zeichnung' : `Runde ${Math.floor(state.drawingTurn / settings.players) + 1} von 2`}</div><h1>${complete ? 'Euer Meisterwerk.' : `Spieler ${player + 1}, zeichne.`}</h1></div>${complete ? '' : `<span class="drawing-color" style="background:${drawingColors[player]}" aria-label="Zeichenfarbe von Spieler ${player + 1}"></span>`}</div>
     <p class="drawing-instruction">${complete ? 'Schaut euch das Bild an und kehrt dann zur Abstimmung zurück.' : 'Zeichne eine durchgehende Linie und gib dann das Handy weiter.'}</p>
     <div class="drawing-pad"><canvas aria-label="Gemeinsame Zeichenfläche${complete ? ', nur ansehen' : ''}"></canvas></div>
@@ -908,7 +908,7 @@ function startTimer() {
 function timerScreen() {
   state.screen = 'timer';
   app.innerHTML = `<main class="app-shell"><div class="screen timer-screen theme-spy">
-    ${topbar('DER SPION', 'home')}
+    ${topbar(games.spy.title.toUpperCase(), 'home')}
     <div class="timer-content">
       <div class="player-pill">${escapeHtml(settings.category)} · ${settings.spies} ${settings.spies === 1 ? 'Spion' : 'Spione'}</div>
       <h1 id="timer-heading">Das Spiel läuft.</h1>
