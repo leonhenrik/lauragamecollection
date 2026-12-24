@@ -147,7 +147,7 @@ h1, h2, h3 { font-family: Outfit, -apple-system, sans-serif; letter-spacing: -1.
 .page-heading h1 { margin-top: 10px; font-size: 40px; line-height: 1.05; }
 .page-heading p { max-width: 310px; margin-top: 12px; color: #92938b; font-size: 13px; line-height: 1.55; }
 .settings { margin-top: 32px; }
-.setting-row { padding: 18px 0; border-bottom: 1px solid #e8e8e1; }
+.setting-row { padding: 4px 0; border-bottom: 1px solid #e8e8e1; }
 .setting-name { font-family: Outfit, sans-serif; font-weight: 600; font-size: 16px; }
 .setting-caption { display: block; margin-top: 6px; color: #aaa9a1; font-size: 9px; letter-spacing: 1px; }
 .option-section { margin-top: 24px; }
@@ -341,7 +341,6 @@ button.sf-policy:active { transform: scale(.97); }
   .game-card { height: 340px; }
   .page-heading { margin-top: 28px; }
   .settings { margin-top: 20px; }
-  .setting-row { padding: 14px 0; }
   .option-section { margin-top: 19px; }
   .settings-action { margin-top: 25px; }
   .flip-wrap { height: 250px; width: min(100%, 250px); margin-top: 20px; }
