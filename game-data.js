@@ -1120,7 +1120,7 @@ const undercoverPairs = [
   ['Thriller', 'Ghostbusters'],
   ['Numb', 'In the End'],
   ['I Will Survive', 'Stayin’ Alive'],
-  ['187 Strassenbande', 'One Direction']
+  ['187 Strassenbande', 'One Direction'],
 
   // Alltagsgegenstände und alltägliche Dinge
   ['Geschirrspüler', 'Waschmaschine'],
