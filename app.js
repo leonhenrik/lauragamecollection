@@ -228,17 +228,19 @@ function home() {
   const dots = app.querySelectorAll('.dot');
   const position = app.querySelector('.section-heading span');
   const originals = [...carousel.querySelectorAll('.game-card')];
-  const firstCopy = originals[0].cloneNode(true);
-  const lastCopy = originals[originals.length - 1].cloneNode(true);
-  [firstCopy, lastCopy].forEach(copy => {
-    copy.setAttribute('aria-hidden', 'true');
-    copy.tabIndex = -1;
-  });
-  carousel.prepend(lastCopy);
-  carousel.append(firstCopy);
+  function copyCards() {
+    return originals.map(card => {
+      const copy = card.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      copy.tabIndex = -1;
+      return copy;
+    });
+  }
+  const previous = copyCards();
+  const next = copyCards();
+  carousel.prepend(...previous);
+  carousel.append(...next);
   const cards = [...carousel.querySelectorAll('.game-card')];
-  let touchActive = false;
-  let settleTimer;
 
   function centerOf(card) {
     return card.getBoundingClientRect().left + card.offsetWidth / 2;
@@ -255,30 +257,18 @@ function home() {
     requestAnimationFrame(() => { carousel.style.scrollSnapType = ''; });
   }
 
-  function settle() {
-    if (!carousel.isConnected || touchActive) return;
-    const index = nearestCard();
-    if (index === 0) jumpBy(centerOf(originals[originals.length - 1]) - centerOf(lastCopy));
-    else if (index === cards.length - 1) jumpBy(centerOf(originals[0]) - centerOf(firstCopy));
-  }
-
-  function scheduleSettle() {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, 160);
-  }
-
   jumpBy(centerOf(originals[0]) - (carousel.getBoundingClientRect().left + carousel.clientWidth / 2));
   carousel.addEventListener('scroll', () => {
-    const index = (nearestCard() - 1 + originals.length) % originals.length;
+    const center = carousel.getBoundingClientRect().left + carousel.clientWidth / 2;
+    if (center <= centerOf(previous[previous.length - 1]) + 1) {
+      jumpBy(centerOf(originals[0]) - centerOf(previous[0]));
+    } else if (center >= centerOf(next[0]) - 1) {
+      jumpBy(centerOf(originals[0]) - centerOf(next[0]));
+    }
+    const index = nearestCard() % originals.length;
     dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
     position.textContent = `${String(index + 1).padStart(2, '0')} / ${String(originals.length).padStart(2, '0')}`;
-    scheduleSettle();
   }, { passive: true });
-  carousel.addEventListener('touchstart', () => { touchActive = true; }, { passive: true });
-  ['touchend', 'touchcancel'].forEach(event => carousel.addEventListener(event, () => {
-    touchActive = false;
-    scheduleSettle();
-  }, { passive: true }));
 }
 
 function setup() {
