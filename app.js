@@ -221,6 +221,7 @@ function home() {
     </div>
     <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Wischen zum Entdecken &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
     </div>
+    <footer class="home-dedication">Für Laura zu Weihnachten 2026</footer>
   </div></main>`;
   const carousel = app.querySelector('.carousel');
   initPlayerWheel();

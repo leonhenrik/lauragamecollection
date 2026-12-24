@@ -34,7 +34,8 @@ button:disabled { cursor: not-allowed; }
 
 .home { display: flex; flex-direction: column; padding-left: 0; padding-right: 0; }
 .home-header, .section-heading { margin-left: 25px; margin-right: 25px; }
-.home-stage { display: flex; flex: 1; flex-direction: column; justify-content: center; padding: 28px 0 calc(28px + 29px); }
+.home-stage { display: flex; flex: 1; flex-direction: column; justify-content: center; padding: 28px 0; }
+.home-dedication { padding: 0 25px; color: #77786f; font-size: 12px; text-align: center; }
 .home-header, .topbar, .section-heading, .setting-row, .card-top, .card-bottom, .progress-labels {
   display: flex;
   align-items: center;
