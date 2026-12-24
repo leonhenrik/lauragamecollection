@@ -24,12 +24,12 @@ const games = {
   charades: { title: 'Pantomime', description: 'Stellt abwechselnd einen geheimen Begriff dar, während die anderen raten.' },
   mostLikely: { title: 'Wer würde am ehesten …?', description: 'Lest reihum eine Frage vor. Dann zeigen alle auf die Person, auf die sie am besten zutrifft.' },
   secretFascists: { title: 'Secret Fascist', description: 'Bildet Regierungen, verabschiedet Gesetze und entlarvt die Faschisten. Für 5–10 Personen.' },
-  dice: { title: 'Würfel', description: 'Würfle und entscheide dann, welche Würfel du noch einmal wirfst.' }
+  dice: { title: 'Kniffel', description: 'Spielt Kniffel oder würfelt einfach frei.' }
 };
 
 const minPlayers = 3;
 const maxPlayers = 12;
-const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, secretFascistsCount: null, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0], diceCount: 5, diceThrows: 3 };
+const settings = { players: 6, spies: 1, imposters: 1, undercover: 1, fakeArtists: 1, secretFascistsCount: null, drawingMode: 'paper', minutes: 5, category: Object.keys(categories)[0], diceMode: 'kniffel', kniffelPlayers: 2, diceCount: 5, diceThrows: 3 };
 const customCategories = new Map();
 let secretFascistsUI;
 let mysteryUI;
@@ -213,10 +213,10 @@ function home() {
         ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
         <div class="card-bottom"><div><h3>${games.secretFascists.title}</h3><p>Wähle mit Bedacht. Trau niemandem.</p></div></div>
       </button>
-      <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Würfelspiel spielen">
+      <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Kniffel spielen">
         <div class="card-top"><span class="card-label">Würfel dein Glück</span></div>
         ${menuArtwork('dice', '<div class="dice-menu-art"><span></span><span></span><span></span><span></span><span></span></div>')}
-        <div class="card-bottom"><div><h3>Würfel</h3><p>Wähle deine Würfel und wage dein Glück.</p></div></div>
+        <div class="card-bottom"><div><h3>Kniffel</h3><p>Spielt Kniffel oder würfelt frei.</p></div></div>
       </button>
     </div>
     <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Wischen zum Entdecken &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
@@ -285,8 +285,9 @@ function setup() {
     <header class="page-heading"><div class="overline"></div><h1>Alles vorbereiten.</h1><p>${game.description}</p></header>
     <div class="settings">
       ${state.game !== 'dice' ? `<div class="setting-row"><div><span class="setting-name">Spieler</span><span class="setting-caption">Rund ums Handy</span></div>${playerWheel()}</div>` : ''}
-      ${state.game === 'dice' ? `<div class="setting-row"><div><span class="setting-name">Würfel</span><span class="setting-caption">Anzahl der Würfel</span></div>${numberWheel('dice-count', 'Anzahl der Würfel', 1, 12, settings.diceCount)}</div>
-      <div class="setting-row"><div><span class="setting-name">Würfe</span><span class="setting-caption">Der erste Wurf zählt mit</span></div>${numberWheel('dice-throws', 'Anzahl der Würfe inklusive des ersten', 1, 10, settings.diceThrows)}</div>` : ''}
+      ${state.game === 'dice' ? `<div class="option-section"><span class="setting-name">Spielmodus</span><div class="options">${[['kniffel', 'Kniffel'], ['free', 'Frei würfeln']].map(([value, name]) => `<button class="option ${settings.diceMode === value ? 'selected' : ''}" data-action="dice-mode" data-value="${value}" aria-pressed="${settings.diceMode === value}">${name}</button>`).join('')}</div></div>
+      ${settings.diceMode === 'kniffel' ? `<div class="setting-row"><div><span class="setting-name">Spieler</span><span class="setting-caption">Reihum spielen</span></div>${numberWheel('kniffel-players', 'Anzahl der Kniffel-Spieler', 1, 12, settings.kniffelPlayers)}</div>` : `<div class="setting-row"><div><span class="setting-name">Würfel</span><span class="setting-caption">Anzahl der Würfel</span></div>${numberWheel('dice-count', 'Anzahl der Würfel', 1, 12, settings.diceCount)}</div>
+      <div class="setting-row"><div><span class="setting-name">Würfe</span><span class="setting-caption">Der erste Wurf zählt mit</span></div>${numberWheel('dice-throws', 'Anzahl der Würfe inklusive des ersten', 1, 10, settings.diceThrows)}</div>`}` : ''}
       ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Lasst sie rätseln</span></div>${numberWheel('roles', `Anzahl: ${game.rolePlural.toLowerCase()}`, 1, settings.players - 1, count)}</div>` : ''}
       ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Faschisten</span><span class="setting-caption">Der Anführer zählt mit</span></div>${numberWheel('roles', 'Anzahl der Faschisten einschließlich des Anführers', 1, Math.floor((settings.players - 1) / 2), fascists)}</div>` : ''}
       ${state.game === 'spy' ? `
@@ -297,11 +298,15 @@ function setup() {
       ${state.game === 'secretFascists' ? `<div class="sf-setup-note">Wählt 5–10 Spieler und legt eine Reihenfolge im Uhrzeigersinn fest. Der Anführer gehört zum faschistischen Team. Die Liberalen gewinnen mit fünf liberalen Gesetzen oder wenn sie den Anführer ausschalten. Die Faschisten gewinnen mit sechs faschistischen Gesetzen oder wenn der Anführer nach drei faschistischen Gesetzen zum Kanzler gewählt wird.</div>
       <details class="sf-rules"><summary>Spielregeln</summary><p>Gebt das Handy herum, damit jeder seine Rolle geheim ansehen kann. Die Faschisten kennen den Anführer und einander; bei 5–6 Spielern kennt der Anführer seinen Verbündeten.</p><p>Der Präsident nominiert einen wählbaren Kanzler. Alle noch aktiven Spieler stimmen gleichzeitig ab. Gebt die Anzahl der Ja-Stimmen ein. Nach drei abgelehnten Regierungen wird automatisch das oberste Gesetz verabschiedet und die Amtszeitbeschränkung zurückgesetzt.</p><p>Der gewählte Präsident wirft geheim eines von drei Gesetzen ab. Der Kanzler verabschiedet geheim eines der beiden übrigen Gesetze. Das Handy zeigt das Ergebnis an und führt durch mögliche Aktionen des Präsidenten. Bei fünf faschistischen Gesetzen kann der Kanzler ein Veto beantragen.</p></details>` : ''}
     </div>
-    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>${state.game === 'dice' ? 'Würfeln' : 'Los geht’s'} <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${state.game === 'dice' ? 'Beim ersten Wurf werden alle Würfel geworfen.' : validPlayerCount ? 'Als Nächstes gebt ihr das Handy reihum weiter.' : invalidMessage}</p></div>
+    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>${state.game === 'dice' ? 'Würfeln' : 'Los geht’s'} <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${state.game === 'dice' ? settings.diceMode === 'kniffel' ? 'Fünf Würfel, bis zu drei Würfe pro Zug.' : 'Beim ersten Wurf werden alle Würfel geworfen.' : validPlayerCount ? 'Als Nächstes gebt ihr das Handy reihum weiter.' : invalidMessage}</p></div>
   </div></main>`;
   if (state.game === 'dice') {
-    initNumberWheel('dice-count', 1, 12, () => settings.diceCount, value => { settings.diceCount = value; });
-    initNumberWheel('dice-throws', 1, 10, () => settings.diceThrows, value => { settings.diceThrows = value; });
+    if (settings.diceMode === 'kniffel') {
+      initNumberWheel('kniffel-players', 1, 12, () => settings.kniffelPlayers, value => { settings.kniffelPlayers = value; });
+    } else {
+      initNumberWheel('dice-count', 1, 12, () => settings.diceCount, value => { settings.diceCount = value; });
+      initNumberWheel('dice-throws', 1, 10, () => settings.diceThrows, value => { settings.diceThrows = value; });
+    }
     return;
   }
   let roleWheel;
@@ -445,26 +450,69 @@ function placeDice(indices) {
 }
 
 function drawDice() {
-  const remaining = settings.diceThrows - diceGame.throwsUsed;
+  const isKniffel = diceGame.mode === 'kniffel';
+  const throws = isKniffel ? 3 : settings.diceThrows;
+  const remaining = throws - diceGame.throwsUsed;
   const canSelect = !diceGame.rolling && remaining > 0;
   const instruction = diceGame.rolling ? 'Die Würfel rollen …' : remaining ? 'Tippe die Würfel an, die du erneut werfen möchtest.' : 'Alle Würfe sind aufgebraucht.';
   app.innerHTML = `<main class="app-shell"><div class="screen dice-screen theme-dice">
-    ${topbar('WÜRFEL', 'dice-settings')}
-    <header class="page-heading"><div class="overline">Wurf ${diceGame.throwsUsed} von ${settings.diceThrows}</div><h1>Los geht’s.</h1><p>${instruction}</p></header>
+    ${topbar(isKniffel ? 'KNIFFEL' : 'FREI WÜRFELN', 'dice-settings')}
+    <header class="page-heading"><div class="overline">${isKniffel ? `Runde ${diceGame.kniffel.game.round} · ` : ''}Wurf ${diceGame.throwsUsed} von ${throws}</div><h1>${isKniffel ? `Spieler ${diceGame.kniffel.game.player + 1} ist dran.` : 'Los geht’s.'}</h1><p>${instruction}</p></header>
     <div class="dice-table" style="--die-size: ${diceGame.size}px">${diceGame.values.map((value, index) => {
       const selected = diceGame.selected.has(index);
-      return `<button class="die ${selected ? 'selected' : ''}" style="${diePositionStyle(diceGame.positions[index])}" data-action="dice-select" data-value="${index}" aria-label="Die ${index + 1}: ${value}" aria-pressed="${selected}" ${canSelect ? '' : 'disabled'}>${diceFace(value)}</button>`;
+      return `<button class="die ${selected ? 'selected' : ''}" style="${diePositionStyle(diceGame.positions[index])}" data-action="dice-select" data-value="${index}" aria-label="Würfel ${index + 1}: ${value}" aria-pressed="${selected}" ${canSelect ? '' : 'disabled'}>${diceFace(value)}</button>`;
     }).join('')}</div>
     <p class="dice-status" role="status">${remaining} ${remaining === 1 ? 'Wurf' : 'Würfe'} übrig</p>
     <div class="dice-actions">
       ${remaining ? `<button class="primary-button" data-action="dice-roll" ${diceGame.rolling || !diceGame.selected.size ? 'disabled' : ''}>Ausgewählte erneut werfen <span class="icon-arrow diagonal" aria-hidden="true"></span></button>` : ''}
-      <button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="dice-new" ${diceGame.rolling ? 'disabled' : ''}>Neue Runde</button>
+      ${isKniffel ? `<button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="kniffel-sheet" ${diceGame.rolling ? 'disabled' : ''}>Ergebnis eintragen</button>` : `<button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="dice-new" ${diceGame.rolling ? 'disabled' : ''}>Neue Runde</button>`}
     </div>
   </div></main>`;
 }
 
+function drawKniffelSheet() {
+  state.screen = 'kniffel-sheet';
+  const engine = diceGame.kniffel;
+  const game = engine.game;
+  const current = game.player;
+  const canScore = !diceGame.scored && !game.complete;
+  const totalsRow = (label, key) => `<tr class="kniffel-total"><th scope="row">${label}</th>${game.scores.map((_, player) => `<td>${engine.totals(player)[key]}</td>`).join('')}</tr>`;
+  const categoryRow = category => `<tr><th scope="row">${category.label}</th>${game.scores.map((scores, player) => {
+    const score = scores[category.key];
+    if (score !== null) return `<td>${score}</td>`;
+    if (canScore && player === current) {
+      const points = kniffelScore(category.key, diceGame.values);
+      return `<td><button class="kniffel-score" data-action="kniffel-score" data-value="${category.key}" aria-label="${category.label}: ${points} Punkte eintragen">${points}</button></td>`;
+    }
+    return '<td>–</td>';
+  }).join('')}</tr>`;
+  const upper = kniffelCategories.filter(category => category.number).map(categoryRow).join('');
+  const lower = kniffelCategories.filter(category => !category.number).map(categoryRow).join('');
+  let title = canScore ? `Spieler ${current + 1}: Feld wählen.` : `Spieler ${diceGame.lastPlayer + 1}: Ergebnis eingetragen.`;
+  if (game.complete) {
+    const scores = game.scores.map((_, player) => engine.totals(player).total);
+    const high = Math.max(...scores);
+    const winners = scores.map((score, player) => score === high ? `Spieler ${player + 1}` : null).filter(Boolean);
+    title = winners.length === 1 ? `${winners[0]} gewinnt!` : `Gleichstand: ${winners.join(', ')}.`;
+  }
+  app.innerHTML = `<main class="app-shell"><div class="screen theme-dice">
+    ${topbar('KNIFFEL', canScore ? 'kniffel-back' : 'dice-settings')}
+    <header class="page-heading"><div class="overline">${game.complete ? 'Spiel beendet' : `Runde ${diceGame.scored && current === 0 ? game.round - 1 : game.round} von 13`}</div><h1>${title}</h1><p>${canScore ? 'Tippe auf ein freies Feld. Die vorgeschlagenen Punkte werden eingetragen; eine 0 streicht das Feld.' : game.complete ? 'Alle Felder sind ausgefüllt.' : 'Das Ergebnis ist eingetragen. Gebt das Handy weiter.'}</p>${game.playerCount > 2 ? '<p>Wische auf dem Punkteblock seitlich, um weitere Spieler zu sehen.</p>' : ''}</header>
+    <div class="kniffel-sheet-wrap" role="region" aria-label="Punkteblock" tabindex="0">
+      <table class="kniffel-sheet"><thead><tr><th scope="col">Kategorie</th>${game.scores.map((_, player) => `<th scope="col">Spieler ${player + 1}</th>`).join('')}</tr></thead><tbody>
+      ${upper}${totalsRow('Summe oben', 'upper')}${totalsRow('Bonus ab 63', 'bonus')}${lower}${totalsRow('Summe unten', 'lower')}${totalsRow('Gesamt', 'total')}
+      </tbody></table>
+    </div>
+    <div class="settings-action">${canScore ? '<button class="secondary-button" data-action="kniffel-back">Zurück zum Wurf</button>' : game.complete ? '<button class="primary-button" data-action="dice-settings">Zurück zur Auswahl</button>' : `<button class="primary-button" data-action="kniffel-next">Weiter zu Spieler ${current + 1}</button>`}</div>
+  </div></main>`;
+  const sheet = app.querySelector('.kniffel-sheet-wrap');
+  const playerHeader = sheet.querySelectorAll('thead th')[1 + (canScore ? current : diceGame.lastPlayer)];
+  sheet.scrollLeft += Math.max(0, playerHeader.getBoundingClientRect().right - sheet.getBoundingClientRect().right);
+}
+
 function rollDice(indices) {
-  if (diceGame.rolling || diceGame.throwsUsed >= settings.diceThrows || !indices.length) return;
+  const throws = diceGame.mode === 'kniffel' ? 3 : settings.diceThrows;
+  if (diceGame.rolling || diceGame.throwsUsed >= throws || !indices.length) return;
   diceGame.rolling = true;
   diceGame.rollingIndices = indices;
   diceGame.throwsUsed++;
@@ -495,8 +543,15 @@ function rollDice(indices) {
 
 function startDice() {
   clearDiceTimers();
+  const mode = settings.diceMode;
+  diceGame = { mode, kniffel: mode === 'kniffel' ? createKniffel(settings.kniffelPlayers) : null };
+  startDiceTurn();
+}
+
+function startDiceTurn() {
   state.screen = 'dice';
-  diceGame = { values: Array(settings.diceCount).fill(1), selected: new Set(), throwsUsed: 0, rolling: false, rollingIndices: [], size: 80, positions: Array.from({ length: settings.diceCount }, () => ({ x: 0.5, y: 0.5, rotation: 0 })) };
+  const count = diceGame.mode === 'kniffel' ? 5 : settings.diceCount;
+  Object.assign(diceGame, { values: Array(count).fill(1), selected: new Set(), throwsUsed: 0, rolling: false, rollingIndices: [], size: 80, scored: false, positions: Array.from({ length: count }, () => ({ x: 0.5, y: 0.5, rotation: 0 })) });
   rollDice(diceGame.values.map((_, index) => index));
 }
 
@@ -942,7 +997,7 @@ app.addEventListener('click', event => {
   const action = button.dataset.action;
   if (action.startsWith('sf-') && state.screen === 'secret-fascists') { secretFascistsUI.handle(action, button); }
   else if (action.startsWith('mm-') && state.screen === 'mystery') { mysteryUI.handle(action, button); }
-  else if (action === 'dice-select' && state.screen === 'dice' && !diceGame.rolling && diceGame.throwsUsed < settings.diceThrows) {
+  else if (action === 'dice-select' && state.screen === 'dice' && !diceGame.rolling && diceGame.throwsUsed < (diceGame.mode === 'kniffel' ? 3 : settings.diceThrows)) {
     const index = Number(button.dataset.value);
     if (diceGame.selected.has(index)) diceGame.selected.delete(index);
     else diceGame.selected.add(index);
@@ -952,14 +1007,28 @@ app.addEventListener('click', event => {
     app.querySelector('[data-action="dice-roll"]').disabled = diceGame.selected.size === 0;
   }
   else if (action === 'dice-roll' && state.screen === 'dice') { rollDice([...diceGame.selected]); }
-  else if (action === 'dice-new' && state.screen === 'dice' && !diceGame.rolling) { startDice(); }
-  else if (action === 'dice-settings' && state.screen === 'dice') { clearDiceTimers(); setup(); }
+  else if (action === 'dice-new' && state.screen === 'dice' && diceGame.mode === 'free' && !diceGame.rolling) { startDice(); }
+  else if (action === 'kniffel-sheet' && state.screen === 'dice' && diceGame.mode === 'kniffel' && !diceGame.rolling) { drawKniffelSheet(); }
+  else if (action === 'kniffel-back' && state.screen === 'kniffel-sheet' && !diceGame.scored) { state.screen = 'dice'; drawDice(); }
+  else if (action === 'kniffel-score' && state.screen === 'kniffel-sheet' && !diceGame.scored) {
+    diceGame.lastPlayer = diceGame.kniffel.game.player;
+    diceGame.kniffel.record(button.dataset.value, diceGame.values);
+    diceGame.scored = true;
+    drawKniffelSheet();
+  }
+  else if (action === 'kniffel-next' && state.screen === 'kniffel-sheet' && diceGame.scored && !diceGame.kniffel.game.complete) { startDiceTurn(); }
+  else if (action === 'dice-settings' && (state.screen === 'dice' || state.screen === 'kniffel-sheet')) {
+    if (diceGame.mode === 'kniffel' && !diceGame.kniffel.game.complete && !window.confirm('Kniffel beenden und zur Auswahl zurückkehren?')) return;
+    clearDiceTimers();
+    setup();
+  }
   else if (action === 'home') { stopTimer(); home(); }
   else if (action === 'setup') { stopTimer(); if (button.dataset.game) state.game = button.dataset.game; setup(); }
   else if (action === 'minutes') { settings.minutes = Number(button.dataset.value); setup(); }
   else if (action === 'category') { settings.category = button.dataset.value; setup(); }
   else if (action === 'add-category') { addCategory(); }
   else if (action === 'drawing-mode') { settings.drawingMode = button.dataset.value; setup(); }
+  else if (action === 'dice-mode' && state.screen === 'setup' && (button.dataset.value === 'kniffel' || button.dataset.value === 'free')) { settings.diceMode = button.dataset.value; setup(); }
   else if (action === 'start') { startGame(); }
   else if (action === 'prompt-flip') { flipPrompt(); }
   else if (action === 'prompt-next' && (state.promptPhase === 'acting' || (state.game === 'mostLikely' && state.promptPhase === 'revealed'))) { nextPrompt(); }
