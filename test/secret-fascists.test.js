@@ -18,11 +18,11 @@ test('roles and private knowledge match each player count', () => {
     assert.equal(engine.game.deck.filter(policy => policy === 'liberal').length, 6);
     assert.equal(engine.game.deck.filter(policy => policy === 'fascist').length, 11);
     const leader = roles.indexOf('leader');
-    assert.match(engine.roleDetails(leader).detail, count <= 6 ? /ally is Player/ : /do not know/);
-    assert.match(engine.roleDetails(roles.indexOf('fascist')).detail, new RegExp(`Leader is Player ${leader + 1}`));
+    assert.match(engine.roleDetails(leader).detail, count <= 6 ? /Verbündeter ist Spieler/ : /kennst deine faschistischen Verbündeten nicht/);
+    assert.match(engine.roleDetails(roles.indexOf('fascist')).detail, new RegExp(`Anführer ist Spieler ${leader + 1}`));
   }
-  assert.throws(() => createGame(4), /5 to 10/);
-  assert.throws(() => createGame(11), /5 to 10/);
+  assert.throws(() => createGame(4), /5 bis 10/);
+  assert.throws(() => createGame(11), /5 bis 10/);
 });
 
 test('custom Fascist team includes the Leader and stays a minority', () => {
@@ -34,17 +34,17 @@ test('custom Fascist team includes the Leader and stays a minority', () => {
       assert.equal(game.roles.filter(role => role === 'leader').length, 1);
       assert.equal(game.roles.filter(role => role === 'fascist').length, size - 1);
       assert.equal(game.roles.filter(role => role === 'liberal').length, count - size);
-      if (size === 1) assert.match(roleDetails(game.roles.indexOf('leader')).detail, /no Fascist allies/i);
+      if (size === 1) assert.match(roleDetails(game.roles.indexOf('leader')).detail, /keine faschistischen Verbündeten/i);
     }
-    assert.throws(() => createGame(count, () => 0.37, 0), /minority/);
-    assert.throws(() => createGame(count, () => 0.37, max + 1), /minority/);
+    assert.throws(() => createGame(count, () => 0.37, 0), /Minderheit/);
+    assert.throws(() => createGame(count, () => 0.37, max + 1), /Minderheit/);
   }
 });
 
 test('player names are validated, retained, and used in role knowledge and results', () => {
   const engine = createGame(5, () => 0.37);
-  assert.throws(() => engine.setPlayerName('   '), /Enter a name/);
-  assert.throws(() => engine.setPlayerName('x'.repeat(25)), /Enter a name/);
+  assert.throws(() => engine.setPlayerName('   '), /Gib einen Namen/);
+  assert.throws(() => engine.setPlayerName('x'.repeat(25)), /Gib einen Namen/);
   engine.setPlayerName('  Alex  ');
   assert.equal(engine.playerName(0), 'Alex');
   engine.revealRole();
@@ -52,7 +52,7 @@ test('player names are validated, retained, and used in role knowledge and resul
   assert.equal(engine.game.names[0], 'Alex');
   engine.revealRole();
   engine.finishRole();
-  assert.throws(() => engine.setPlayerName('alex'), /already taken/);
+  assert.throws(() => engine.setPlayerName('alex'), /bereits vergeben/);
   engine.setPlayerName('Robin');
   assert.equal(engine.playerName(1), 'Robin');
   const fascist = engine.game.roles.indexOf('fascist');
@@ -63,7 +63,7 @@ test('player names are validated, retained, and used in role knowledge and resul
   engine.game.phase = 'power-select';
   engine.game.power = 'execute';
   engine.chooseTarget(leader);
-  assert.equal(engine.game.winReason, 'Sam was the Leader.');
+  assert.equal(engine.game.winReason, 'Sam war der Anführer.');
 });
 
 test('elected government privately passes three then two policies', () => {
@@ -125,7 +125,7 @@ test('Leader elected after three Fascist policies ends the game immediately', ()
   engine.nominate(leader);
   engine.vote(3);
   assert.equal(state.phase, 'end');
-  assert.equal(state.winner, 'Fascists');
+  assert.equal(state.winner, 'Die Faschisten');
   assert.equal(state.hand.length, 0);
 });
 
@@ -141,7 +141,7 @@ test('veto rejection returns the same hand, acceptance advances the tracker', ()
   assert.equal(state.phase, 'chancellor-pass');
   engine.revealPrivate();
   assert.deepEqual(state.hand, ['liberal', 'fascist']);
-  assert.throws(() => engine.requestVeto(), /not available/);
+  assert.throws(() => engine.requestVeto(), /nicht verfügbar/);
   state.vetoDenied = false;
   engine.requestVeto();
   engine.revealPrivate();
@@ -183,7 +183,7 @@ test('policy victory and Leader execution end the game', () => {
   state.hand = ['liberal', 'fascist'];
   state.phase = 'chancellor-hand';
   engine.enactPolicy(0);
-  assert.equal(state.winner, 'Liberals');
+  assert.equal(state.winner, 'Die Liberalen');
 
   const other = gameFor();
   const leader = other.game.roles.indexOf('leader');
@@ -191,7 +191,7 @@ test('policy victory and Leader execution end the game', () => {
   other.game.phase = 'power-select';
   other.game.power = 'execute';
   other.chooseTarget(leader);
-  assert.equal(other.game.winner, 'Liberals');
+  assert.equal(other.game.winner, 'Die Liberalen');
 });
 
 test('Fascist policy tracks grant the correct powers for each player count', () => {

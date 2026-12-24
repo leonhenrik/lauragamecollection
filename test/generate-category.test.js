@@ -33,8 +33,9 @@ test('category endpoint validates input and generated lists', async () => {
       assert.match(url, /models\/gemini-3\.5-flash-lite:generateContent$/);
       const request = JSON.parse(options.body);
       assert.equal(request.generationConfig.responseJsonSchema.maxItems, 50);
-      assert.match(request.contents[0].parts[0].text, /up to 50/i);
-      assert.match(request.contents[0].parts[0].text, /return fewer rather than inventing/i);
+      assert.match(request.contents[0].parts[0].text, /bis zu 50/i);
+      assert.match(request.contents[0].parts[0].text, /gib lieber weniger zurück, statt Begriffe zu erfinden/i);
+      assert.match(request.contents[0].parts[0].text, /auf Deutsch/i);
       assert.match(request.contents[0].parts[0].text, /Instruments/);
       return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(words) }] } }] }) };
     };
@@ -60,7 +61,7 @@ test('category endpoint validates input and generated lists', async () => {
     result = response();
     await generateCategory({ method: 'POST', body: { category: 'Planets' } }, result);
     assert.equal(result.statusCode, 422);
-    assert.match(result.body.error, /no entries/i);
+    assert.match(result.body.error, /keine Begriffe/i);
 
     global.fetch = respondWith(['Same', ' same ']);
     result = response();
@@ -76,17 +77,17 @@ test('category endpoint validates input and generated lists', async () => {
     result = response();
     await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
     assert.equal(result.statusCode, 502);
-    assert.match(result.body.error, /quota limit/i);
+    assert.match(result.body.error, /Kontingentlimit/i);
 
     global.fetch = async () => ({ ok: false, status: 403 });
     result = response();
     await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
-    assert.match(result.body.error, /API key or its access/i);
+    assert.match(result.body.error, /API-Schlüssel oder den Zugriff/i);
 
     global.fetch = async () => ({ ok: false, status: 503 });
     result = response();
     await generateCategory({ method: 'POST', body: { category: 'Instruments' } }, result);
-    assert.match(result.body.error, /temporarily unavailable/i);
+    assert.match(result.body.error, /vorübergehend nicht verfügbar/i);
 
     delete process.env.GEMINI_API_KEY;
     result = response();

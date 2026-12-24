@@ -17,7 +17,7 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
     function track(name, count, total, color) {
       return `<div class="sf-track"><div class="sf-track-label"><strong>${name}</strong><span>${count} / ${total}</span></div><div class="sf-track-slots">${Array.from({ length: total }, (_, index) => `<span class="sf-slot ${index < count ? color : ''}"></span>`).join('')}</div></div>`;
     }
-    return `<div class="sf-board">${track('Liberal policies', game.liberal, 5, 'liberal')}${track('Fascist policies', game.fascist, 6, 'fascist')}<div class="sf-board-footer"><span>Failed governments: ${game.failures} / 3</span><span>${engine.livingPlayers().length} players active</span></div>${eliminated.length ? `<div class="sf-eliminated">Eliminated: ${eliminated.join(', ')}</div>` : ''}</div>`;
+    return `<div class="sf-board">${track('Liberale Gesetze', game.liberal, 5, 'liberal')}${track('Faschistische Gesetze', game.fascist, 6, 'fascist')}<div class="sf-board-footer"><span>Abgelehnte Regierungen: ${game.failures} / 3</span><span>${engine.livingPlayers().length} Spieler aktiv</span></div>${eliminated.length ? `<div class="sf-eliminated">Ausgeschieden: ${eliminated.join(', ')}</div>` : ''}</div>`;
   }
 
   function choices(values, labelFor, styleFor = () => '') {
@@ -25,7 +25,7 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
   }
 
   function policyName(policy) {
-    return policy === 'liberal' ? 'Liberal policy' : 'Fascist policy';
+    return policy === 'liberal' ? 'Liberales Gesetz' : 'Faschistisches Gesetz';
   }
 
   function policyCard(policy, index) {
@@ -41,7 +41,7 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
 
   function pass(player, title, description, action = 'reveal') {
     const name = engine.playerName(player);
-    return `${heading(`${name} only`, title, description)}<div class="sf-private-card"><span>PRIVATE HANDOFF</span><strong>Pass the phone face down.</strong><p>Only ${escapeHtml(name)} should look at the next screen.</p></div><div class="sf-actions">${button(action, 'I am ready to reveal')}</div>`;
+    return `${heading(`Nur ${name}`, title, description)}<div class="sf-private-card"><span>GEHEIME ÜBERGABE</span><strong>Gebt das Handy mit dem Bildschirm nach unten weiter.</strong><p>Nur ${escapeHtml(name)} darf den nächsten Bildschirm ansehen.</p></div><div class="sf-actions">${button(action, 'Ich bin bereit')}</div>`;
   }
 
   function render() {
@@ -51,95 +51,95 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
       case 'role-pass':
       case 'role-reveal': {
         const role = engine.roleDetails(game.rolePlayer);
-        content = `<div class="sf-role-content"><div class="player-pill">${escapeHtml(engine.playerName(game.rolePlayer))}</div><h1>Your eyes only.</h1><p>Enter your name, then tap to reveal your role. Keep it secret.</p>
-          <label class="sf-name-label" for="sf-player-name">Your name</label>
-          <input class="sf-name-input" id="sf-player-name" maxlength="24" autocomplete="off" value="${escapeHtml(game.names[game.rolePlayer])}" placeholder="Enter your name">
+        content = `<div class="sf-role-content"><div class="player-pill">Nur ${escapeHtml(engine.playerName(game.rolePlayer))}</div><h1>Nur für dich.</h1><p>Gib deinen Namen ein und tippe dann, um deine Rolle aufzudecken. Halte sie geheim.</p>
+          <label class="sf-name-label" for="sf-player-name">Dein Name</label>
+          <input class="sf-name-input" id="sf-player-name" maxlength="24" autocomplete="off" value="${escapeHtml(game.names[game.rolePlayer])}" placeholder="Namen eingeben">
           <p class="sf-name-error" role="status" aria-live="polite"></p>
-          ${flipCard({ action: 'sf-role-flip', label: 'Your secret role', text: role.role, hint: role.detail, extraClass: 'sf-role-flip' })}
-          <p class="sf-role-note">Allies who have not entered their names yet are shown by player number.</p></div>`;
+          ${flipCard({ action: 'sf-role-flip', label: 'Deine geheime Rolle', text: role.role, hint: role.detail, extraClass: 'sf-role-flip' })}
+          <p class="sf-role-note">Verbündete, die ihren Namen noch nicht eingegeben haben, werden mit ihrer Spielernummer angezeigt.</p></div>`;
         break;
       }
       case 'nominate':
-        content = `${heading('Election', `${engine.playerName(game.president)} is President.`, 'Choose an eligible Chancellor candidate. Previous government members may be term-limited.')}
-          ${board()}<div class="sf-section-title">Nominate a Chancellor</div>
+        content = `${heading('Wahl', `${engine.playerName(game.president)} ist Präsident.`, 'Wählt einen zulässigen Kanzlerkandidaten. Frühere Regierungsmitglieder können einer Amtszeitbeschränkung unterliegen.')}
+          ${board()}<div class="sf-section-title">Kanzler nominieren</div>
           ${choices(engine.eligibleChancellors(), player => escapeHtml(engine.playerName(player)))}
-          <div class="sf-actions">${button('confirm', 'Confirm nomination', false, true)}</div>`;
+          <div class="sf-actions">${button('confirm', 'Nominierung bestätigen', false, true)}</div>`;
         break;
       case 'vote': {
         const voters = engine.livingPlayers().length;
-        content = `${heading('Election', 'Vote together.', `President: ${engine.playerName(game.president)}. Chancellor candidate: ${engine.playerName(game.chancellor)}. All ${voters} active players vote publicly at the same time.`)}
-          ${board()}<label class="sf-vote-label" for="sf-yes-votes">How many voted yes?</label>
-          <select class="sf-votes" id="sf-yes-votes"><option value="" selected disabled>Choose the number of yes votes</option>${Array.from({ length: voters + 1 }, (_, count) => `<option value="${count}">${count}</option>`).join('')}</select>
-          <p class="sf-note">More than half must vote yes. A tie rejects the government.</p>
-          <div class="sf-actions">${button('confirm', 'Confirm the vote', false, true)}</div>`;
+        content = `${heading('Wahl', 'Stimmt gemeinsam ab.', `Präsident: ${engine.playerName(game.president)}. Kanzlerkandidat: ${engine.playerName(game.chancellor)}. Alle ${voters} aktiven Spieler stimmen gleichzeitig öffentlich ab.`)}
+          ${board()}<label class="sf-vote-label" for="sf-yes-votes">Wie viele haben mit Ja gestimmt?</label>
+          <select class="sf-votes" id="sf-yes-votes"><option value="" selected disabled>Anzahl der Ja-Stimmen wählen</option>${Array.from({ length: voters + 1 }, (_, count) => `<option value="${count}">${count}</option>`).join('')}</select>
+          <p class="sf-note">Mehr als die Hälfte muss mit Ja stimmen. Bei Gleichstand wird die Regierung abgelehnt.</p>
+          <div class="sf-actions">${button('confirm', 'Abstimmung bestätigen', false, true)}</div>`;
         break;
       }
       case 'result':
-        content = `${heading('The result', 'The next step.', game.message)}${board()}<div class="sf-actions">${button('continue', 'Continue')}</div>`;
+        content = `${heading('Ergebnis', 'Der nächste Schritt.', game.message)}${board()}<div class="sf-actions">${button('continue', 'Weiter')}</div>`;
         break;
       case 'president-pass':
-        content = pass(game.president, 'The President draws.', 'The President will privately discard one of three policies.');
+        content = pass(game.president, 'Der Präsident zieht.', 'Der Präsident wirft geheim eines von drei Gesetzen ab.');
         break;
       case 'president-hand':
-        content = `${heading(`President · ${engine.playerName(game.president)}`, 'Choose one to discard.', 'Keep all three policies secret. The other two go to the Chancellor.')}
+        content = `${heading(`Präsident · ${engine.playerName(game.president)}`, 'Wähle ein Gesetz zum Ablegen.', 'Halte alle drei Gesetze geheim. Die anderen beiden gehen an den Kanzler.')}
           <div class="sf-policy-grid">${game.hand.map((policy, index) => policyCard(policy, index)).join('')}</div>
-          <div class="sf-actions">${button('confirm', 'Discard selected policy', false, true)}</div>`;
+          <div class="sf-actions">${button('confirm', 'Ausgewähltes Gesetz ablegen', false, true)}</div>`;
         break;
       case 'chancellor-pass':
-        content = pass(game.chancellor, 'Pass to the Chancellor.', game.vetoDenied ? 'The veto was rejected. Choose one policy to enact.' : 'The Chancellor will privately choose one policy to enact.');
+        content = pass(game.chancellor, 'Weiter an den Kanzler.', game.vetoDenied ? 'Das Veto wurde abgelehnt. Wähle ein Gesetz zur Verabschiedung.' : 'Der Kanzler wählt geheim ein Gesetz zur Verabschiedung.');
         break;
       case 'chancellor-hand':
-        content = `${heading(`Chancellor · ${engine.playerName(game.chancellor)}`, 'Choose one to enact.', 'The other policy will be discarded secretly. Only the enacted policy becomes public.')}
+        content = `${heading(`Kanzler · ${engine.playerName(game.chancellor)}`, 'Wähle ein Gesetz zur Verabschiedung.', 'Das andere Gesetz wird geheim abgelegt. Nur das verabschiedete Gesetz wird öffentlich.')}
           <div class="sf-policy-grid">${game.hand.map((policy, index) => policyCard(policy, index)).join('')}</div>
-          <div class="sf-actions">${button('confirm', 'Enact selected policy', false, true)}${game.fascist >= 5 && !game.vetoDenied ? button('veto', 'Request a veto', true) : ''}</div>`;
+          <div class="sf-actions">${button('confirm', 'Ausgewähltes Gesetz verabschieden', false, true)}${game.fascist >= 5 && !game.vetoDenied ? button('veto', 'Veto beantragen', true) : ''}</div>`;
         break;
       case 'veto-pass':
-        content = pass(game.president, 'A veto was requested.', 'Pass the phone to the President to accept or reject the request.');
+        content = pass(game.president, 'Ein Veto wurde beantragt.', 'Gebt das Handy an den Präsidenten weiter, damit er den Antrag annimmt oder ablehnt.');
         break;
       case 'veto-decision':
-        content = `${heading(`President · ${engine.playerName(game.president)}`, 'Accept the veto?', 'Accepting discards both remaining policies and advances the election tracker. Rejecting returns the choice to the Chancellor.')}
-          <div class="sf-actions">${button('veto-accept', 'Accept the veto')}${button('veto-reject', 'Reject the veto', true)}</div>`;
+        content = `${heading(`Präsident · ${engine.playerName(game.president)}`, 'Veto annehmen?', 'Bei Annahme werden beide übrigen Gesetze abgelegt und die Wahlleiste rückt weiter. Bei Ablehnung geht die Wahl zurück an den Kanzler.')}
+          <div class="sf-actions">${button('veto-accept', 'Veto annehmen')}${button('veto-reject', 'Veto ablehnen', true)}</div>`;
         break;
       case 'power-select': {
         const description = {
-          investigate: 'Choose a player whose party membership you will view privately. A player can only be investigated once.',
-          special: 'Choose another active player to be the next presidential candidate. The usual order resumes after that election.',
-          execute: 'Choose another active player to eliminate. Their party remains secret unless they are the Leader.'
+          investigate: 'Wähle einen Spieler, dessen Parteizugehörigkeit du geheim überprüfen möchtest. Jeder Spieler kann nur einmal überprüft werden.',
+          special: 'Wähle einen anderen aktiven Spieler als nächsten Präsidentschaftskandidaten. Nach dieser Wahl gilt wieder die normale Reihenfolge.',
+          execute: 'Wähle einen anderen aktiven Spieler aus, der ausgeschaltet werden soll. Seine Parteizugehörigkeit bleibt geheim, sofern er nicht der Anführer ist.'
         }[game.power];
-        const title = { investigate: 'Investigate loyalty.', special: 'Call a special election.', execute: 'Eliminate a player.' }[game.power];
-        content = `${heading(`President · ${engine.playerName(game.president)}`, title, description)}${board()}<div class="sf-section-title">Choose a player</div>
+        const title = { investigate: 'Loyalität überprüfen.', special: 'Sonderwahl ausrufen.', execute: 'Spieler ausschalten.' }[game.power];
+        content = `${heading(`Präsident · ${engine.playerName(game.president)}`, title, description)}${board()}<div class="sf-section-title">Spieler auswählen</div>
           ${choices(engine.eligibleTargets(), player => escapeHtml(engine.playerName(player)))}
-          <div class="sf-actions">${button('confirm', 'Confirm choice', false, true)}</div>`;
+          <div class="sf-actions">${button('confirm', 'Auswahl bestätigen', false, true)}</div>`;
         break;
       }
       case 'investigate-pass':
-        content = pass(game.president, 'Private investigation.', `Only the President may see ${engine.playerName(game.target)}'s party membership.`);
+        content = pass(game.president, 'Geheime Überprüfung.', `Nur der Präsident darf die Parteizugehörigkeit von ${engine.playerName(game.target)} sehen.`);
         break;
       case 'investigate-reveal': {
-        const party = game.roles[game.target] === 'liberal' ? 'Liberal' : 'Fascist';
-        content = `${heading(`President · ${engine.playerName(game.president)}`, 'Party membership.', 'You may tell the group what you saw, or keep it to yourself.')}
-          <div class="sf-private-card"><span>${escapeHtml(engine.playerName(game.target))}</span><strong>${party}</strong><p>This is their party, not their specific role.</p></div>
-          <div class="sf-actions">${button('power-done', 'Hide and continue')}</div>`;
+        const party = game.roles[game.target] === 'liberal' ? 'Liberal' : 'Faschist';
+        content = `${heading(`Präsident · ${engine.playerName(game.president)}`, 'Parteizugehörigkeit.', 'Du kannst der Gruppe erzählen, was du gesehen hast, oder es für dich behalten.')}
+          <div class="sf-private-card"><span>${escapeHtml(engine.playerName(game.target))}</span><strong>${party}</strong><p>Das ist die Parteizugehörigkeit, nicht die genaue Rolle.</p></div>
+          <div class="sf-actions">${button('power-done', 'Verbergen und fortfahren')}</div>`;
         break;
       }
       case 'peek-pass':
-        content = pass(game.president, 'Look ahead.', 'Only the President may view the next three policies.');
+        content = pass(game.president, 'Blick in die Zukunft.', 'Nur der Präsident darf die nächsten drei Gesetze ansehen.');
         break;
       case 'peek-reveal':
-        content = `${heading(`President · ${engine.playerName(game.president)}`, 'Next three policies.', 'They remain in this order, from left to right. Keep them private.')}
+        content = `${heading(`Präsident · ${engine.playerName(game.president)}`, 'Die nächsten drei Gesetze.', 'Die Reihenfolge von links nach rechts bleibt bestehen. Halte sie geheim.')}
           <div class="sf-policy-grid">${game.deck.slice(-3).reverse().map(policy => policyCard(policy)).join('')}</div>
-          <div class="sf-actions">${button('power-done', 'Hide and continue')}</div>`;
+          <div class="sf-actions">${button('power-done', 'Verbergen und fortfahren')}</div>`;
         break;
       case 'end':
-        content = `${heading('Game over', `${game.winner} win.`, game.winReason)}${board()}
-          <div class="sf-section-title">The roles</div><div class="sf-role-list">${game.roles.map((role, player) => `<div><span>${escapeHtml(engine.playerName(player))}</span><strong>${role === 'leader' ? 'The Leader' : role === 'fascist' ? 'Fascist' : 'Liberal'}</strong></div>`).join('')}</div>
-          <div class="sf-actions">${button('restart', 'Play again')}${button('exit', 'Back to games', true)}</div>`;
+        content = `${heading('Spielende', `${game.winner} gewinnen.`, game.winReason)}${board()}
+          <div class="sf-section-title">Die Rollen</div><div class="sf-role-list">${game.roles.map((role, player) => `<div><span>${escapeHtml(engine.playerName(player))}</span><strong>${role === 'leader' ? 'Der Anführer' : role === 'fascist' ? 'Faschist' : 'Liberal'}</strong></div>`).join('')}</div>
+          <div class="sf-actions">${button('restart', 'Noch einmal spielen')}${button('exit', 'Zurück zu den Spielen', true)}</div>`;
         break;
       default:
         throw new Error(`Unknown Secret Fascists phase: ${game.phase}`);
     }
 
-    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-secretFascists">${topbar('SECRET FASCISTS', 'sf-exit')}${content}</div></main>`;
+    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-secretFascists">${topbar('GEHEIME FASCHISTEN', 'sf-exit')}${content}</div></main>`;
     const voteInput = app.querySelector('.sf-votes');
     if (voteInput) voteInput.addEventListener('change', () => {
       app.querySelector('[data-action="sf-confirm"]').disabled = voteInput.value === '';
@@ -171,10 +171,10 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
         input.disabled = true;
         error.textContent = '';
         const role = engine.roleDetails(engine.game.rolePlayer);
-        setFlipVisibility(element, true, `Hide your card. Your role: ${role.role}. ${role.detail}`);
-        app.querySelector('.sf-role-content h1').textContent = 'Keep it secret.';
+        setFlipVisibility(element, true, `Karte verbergen. Deine Rolle: ${role.role}. ${role.detail}`);
+        app.querySelector('.sf-role-content h1').textContent = 'Halte sie geheim.';
       } else if (engine.game.phase === 'role-reveal') {
-        setFlipVisibility(element, false, 'Card closing');
+        setFlipVisibility(element, false, 'Karte wird geschlossen');
         element.disabled = true;
         roleTimer = setTimeout(() => {
           engine.finishRole();
@@ -194,7 +194,7 @@ function createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, esca
       return;
     }
     if (action === 'sf-exit') {
-      if (engine.game.phase === 'end' || window.confirm('End this game and return to the menu?')) {
+      if (engine.game.phase === 'end' || window.confirm('Spiel beenden und zum Menü zurückkehren?')) {
         clearTimeout(roleTimer);
         home();
       }

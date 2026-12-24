@@ -7,7 +7,7 @@ if (typeof categories === 'undefined' || typeof imposterWords === 'undefined' ||
     !Object.entries(categories).every(([name, words]) => isWord(name) && isWordList(words)) ||
     !isWordList(imposterWords) || !isWordList(artistWords) || !isWordList(charadesPrompts) || !isWordList(mostLikelyPrompts) || !Array.isArray(undercoverPairs) || undercoverPairs.length === 0 ||
     !undercoverPairs.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(isWord) && pair[0] !== pair[1])) {
-  const message = 'Could not load game data. Check game-data.js for valid, non-empty word lists and pairs.';
+  const message = 'Die Spieldaten konnten nicht geladen werden. Prüfe, ob game-data.js gültige, nicht leere Wortlisten und Wortpaare enthält.';
   app.textContent = message;
   throw new Error(message);
 }
@@ -17,14 +17,14 @@ function escapeHtml(value) {
 }
 
 const games = {
-  spy: { title: 'Spy', role: 'Spy', rolePlural: 'Spies', countKey: 'spies', description: 'Everyone gets the same word. Everyone except the spies, that is.' },
-  imposter: { title: 'Imposter', role: 'Imposter', rolePlural: 'Imposters', countKey: 'imposters', description: 'Everyone gets a word, except the imposters. Give one-word clues and find them.' },
-  undercover: { title: 'Undercover', role: 'Undercover', rolePlural: 'Undercover players', countKey: 'undercover', description: 'Everyone gets a word, but some players get a different one. Find the odd ones out.' },
-  artist: { title: 'Fake Artist', role: 'Fake artist', rolePlural: 'Fake artists', countKey: 'fakeArtists', description: 'Draw together, one line at a time. One player is drawing without knowing the word.' },
-  charades: { title: 'Charades', description: 'Take turns acting out a secret prompt while everyone else guesses.' },
-  mostLikely: { title: 'Most Likely To', description: 'Take turns reading a question aloud, then everyone points to their pick.' },
-  secretFascists: { title: 'Secret Fascists', description: 'Elect governments, pass policies, and uncover the hidden Fascists. For 5–10 players.' },
-  dice: { title: 'Dices', description: 'Roll the dice, then choose which ones to throw again.' }
+  spy: { title: 'Der Spion', role: 'Spion', rolePlural: 'Spione', countKey: 'spies', description: 'Alle bekommen dasselbe Wort – außer den Spionen.' },
+  imposter: { title: 'Hochstapler', role: 'Hochstapler', rolePlural: 'Hochstapler', countKey: 'imposters', description: 'Alle bekommen ein Wort, nur die Hochstapler nicht. Gebt Hinweise mit einem Wort und entlarvt sie.' },
+  undercover: { title: 'Undercover', role: 'Undercover', rolePlural: 'Undercover-Spieler', countKey: 'undercover', description: 'Alle bekommen ein Wort, doch manche ein anderes. Findet die Außenseiter.' },
+  artist: { title: 'Falscher Künstler', role: 'Falscher Künstler', rolePlural: 'Falsche Künstler', countKey: 'fakeArtists', description: 'Zeichnet gemeinsam – Strich für Strich. Eine Person zeichnet, ohne das Wort zu kennen.' },
+  charades: { title: 'Pantomime', description: 'Stellt abwechselnd einen geheimen Begriff dar, während die anderen raten.' },
+  mostLikely: { title: 'Wer würde am ehesten …?', description: 'Lest reihum eine Frage vor. Dann zeigen alle auf die Person, auf die sie am besten zutrifft.' },
+  secretFascists: { title: 'Geheime Faschisten', description: 'Bildet Regierungen, verabschiedet Gesetze und entlarvt die Faschisten. Für 5–10 Personen.' },
+  dice: { title: 'Würfel', description: 'Würfle und entscheide dann, welche Würfel du noch einmal wirfst.' }
 };
 
 const minPlayers = 3;
@@ -87,7 +87,7 @@ function menuArtwork(game, subject) {
 }
 
 function topbar(title, backAction) {
-  return `<div class="topbar"><button class="icon-button" data-action="${backAction}" aria-label="Go back"><span class="icon-arrow left" aria-hidden="true"></span></button><span class="topbar-title">${title}</span><span class="topbar-spacer"></span></div>`;
+  return `<div class="topbar"><button class="icon-button" data-action="${backAction}" aria-label="Zurück"><span class="icon-arrow left" aria-hidden="true"></span></button><span class="topbar-title">${title}</span><span class="topbar-spacer"></span></div>`;
 }
 
 function numberWheel(kind, label, min, max, value) {
@@ -103,7 +103,7 @@ function wheelItems(min, max) {
 }
 
 function playerWheel() {
-  return numberWheel('players', 'Number of players', minPlayers, maxPlayers, settings.players);
+  return numberWheel('players', 'Anzahl der Spieler', minPlayers, maxPlayers, settings.players);
 }
 
 function initNumberWheel(kind, min, max, getValue, setValue) {
@@ -169,57 +169,57 @@ function home() {
   state.screen = 'home';
   app.innerHTML = `<main class="app-shell"><div class="screen home">
     <header class="home-header">
-      <div class="brand">Laura's Games</div>
+      <div class="brand">Lauras Spiele</div>
       <div class="home-players">
-        <div class="home-players-label"><span>Players</span></div>
+        <div class="home-players-label"><span>Spieler</span></div>
         ${playerWheel()}
       </div>
     </header>
     <div class="home-stage">
-    <div class="section-heading"><h2>Pick your game</h2><span>01 / 09</span></div>
-    <div class="carousel" aria-label="Games">
-      <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Play Spy">
-        <div class="card-top"><span class="card-label">The party favourite</span></div>
+    <div class="section-heading"><h2>Such dir ein Spiel aus</h2><span>01 / 09</span></div>
+    <div class="carousel" aria-label="Spiele">
+      <button class="game-card spy-card" data-action="setup" data-game="spy" aria-label="Der Spion spielen">
+        <div class="card-top"><span class="card-label">Der Partyklassiker</span></div>
         ${menuArtwork('spy', '<div class="eye"></div>')}
-        <div class="card-bottom"><div><h3>Spy</h3><p>Blend in. Find the odd one out.</p></div></div>
+        <div class="card-bottom"><div><h3>Der Spion</h3><p>Tarn dich und finde den Außenseiter.</p></div></div>
       </button>
-      <button class="game-card imposter-card" data-action="setup" data-game="imposter" aria-label="Play Imposter">
-        <div class="card-top"><span class="card-label">The word game</span></div>
+      <button class="game-card imposter-card" data-action="setup" data-game="imposter" aria-label="Hochstapler spielen">
+        <div class="card-top"><span class="card-label">Das Wortspiel</span></div>
         ${menuArtwork('imposter', '<span class="imposter-mark">?</span>')}
-        <div class="card-bottom"><div><h3>Imposter</h3><p>A little deception goes a long way.</p></div></div>
+        <div class="card-bottom"><div><h3>Hochstapler</h3><p>Ein bisschen Täuschung wirkt Wunder.</p></div></div>
       </button>
-      <button class="game-card undercover-card" data-action="setup" data-game="undercover" aria-label="Play Undercover">
-        <div class="card-top"><span class="card-label">Two sides to every story</span></div>
+      <button class="game-card undercover-card" data-action="setup" data-game="undercover" aria-label="Undercover spielen">
+        <div class="card-top"><span class="card-label">Jede Geschichte hat zwei Seiten</span></div>
         ${menuArtwork('undercover', artwork('undercover'))}
-        <div class="card-bottom"><div><h3>Undercover</h3><p>Same, same. But different.</p></div></div>
+        <div class="card-bottom"><div><h3>Undercover</h3><p>Gleich, gleich – und doch anders.</p></div></div>
       </button>
-      <button class="game-card artist-card" data-action="setup" data-game="artist" aria-label="Play A Fake Artist Goes to New York">
-        <div class="card-top"><span class="card-label">The drawing game</span></div>
+      <button class="game-card artist-card" data-action="setup" data-game="artist" aria-label="Falscher Künstler spielen">
+        <div class="card-top"><span class="card-label">Das Zeichenspiel</span></div>
         ${menuArtwork('artist', artwork('artist'))}
-        <div class="card-bottom"><div><h3>Fake Artist</h3><p>Goes to New York</p></div></div>
+        <div class="card-bottom"><div><h3>Falscher Künstler</h3><p>in New York</p></div></div>
       </button>
-      <button class="game-card charades-card" data-action="setup" data-game="charades" aria-label="Play Charades">
-        <div class="card-top"><span class="card-label">Actions speak louder</span></div>
+      <button class="game-card charades-card" data-action="setup" data-game="charades" aria-label="Pantomime spielen">
+        <div class="card-top"><span class="card-label">Taten sagen mehr als Worte</span></div>
         ${menuArtwork('charades', artwork('sparkle'))}
-        <div class="card-bottom"><div><h3>Charades</h3><p>Act it out. No talking.</p></div></div>
+        <div class="card-bottom"><div><h3>Pantomime</h3><p>Stell es dar. Nicht sprechen.</p></div></div>
       </button>
-      <button class="game-card most-likely-card" data-action="setup" data-game="mostLikely" aria-label="Play Most Likely To">
-        <div class="card-top"><span class="card-label">Point fingers</span></div>
+      <button class="game-card most-likely-card" data-action="setup" data-game="mostLikely" aria-label="Wer würde am ehesten spielen">
+        <div class="card-top"><span class="card-label">Mit dem Finger zeigen</span></div>
         ${menuArtwork('most-likely', artwork('arrow'))}
-        <div class="card-bottom"><div><h3>Most Likely To</h3><p>We all know someone.</p></div></div>
+        <div class="card-bottom"><div><h3>Wer würde am ehesten …?</h3><p>Wir kennen doch alle so jemanden.</p></div></div>
       </button>
-      <button class="game-card secret-fascists-card" data-action="setup" data-game="secretFascists" aria-label="Play Secret Fascists">
-        <div class="card-top"><span class="card-label">Trust is on the ballot</span></div>
+      <button class="game-card secret-fascists-card" data-action="setup" data-game="secretFascists" aria-label="Geheime Faschisten spielen">
+        <div class="card-top"><span class="card-label">Vertrauen steht zur Wahl</span></div>
         ${menuArtwork('secret-fascists', '<div class="ballot-mark"><span></span></div>')}
-        <div class="card-bottom"><div><h3>Secret Fascists</h3><p>Choose carefully. Trust no one.</p></div></div>
+        <div class="card-bottom"><div><h3>Geheime Faschisten</h3><p>Wähle mit Bedacht. Trau niemandem.</p></div></div>
       </button>
-      <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Play Dices">
-        <div class="card-top"><span class="card-label">Roll with it</span></div>
+      <button class="game-card dice-card" data-action="setup" data-game="dice" aria-label="Würfelspiel spielen">
+        <div class="card-top"><span class="card-label">Würfel dein Glück</span></div>
         ${menuArtwork('dice', '<div class="dice-menu-art"><span></span><span></span><span></span><span></span><span></span></div>')}
-        <div class="card-bottom"><div><h3>Dices</h3><p>Choose your dice. Take your chances.</p></div></div>
+        <div class="card-bottom"><div><h3>Würfel</h3><p>Wähle deine Würfel und wage dein Glück.</p></div></div>
       </button>
     </div>
-    <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Swipe to explore &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
+    <div class="carousel-meta"><div class="dots" aria-hidden="true">${Object.keys(games).map((_, index) => `<span class="dot ${index === 0 ? 'active' : ''}"></span>`).join('')}</div><span>Wischen zum Entdecken &nbsp; <span class="icon-arrow" aria-hidden="true"></span></span></div>
     </div>
   </div></main>`;
   const carousel = app.querySelector('.carousel');
@@ -287,26 +287,26 @@ function setup() {
   const count = settings[game.countKey];
   const validPlayerCount = state.game === 'secretFascists' ? settings.players >= 5 && settings.players <= 10 :
     state.game === 'mystery' ? settings.players >= 4 && settings.players <= 10 : true;
-  const invalidMessage = state.game === 'mystery' ? 'Murder Mystery needs 4–10 players.' : 'Secret Fascists needs 5–10 players.';
+  const invalidMessage = state.game === 'mystery' ? 'Für das Krimispiel braucht ihr 4–10 Spieler.' : 'Für Geheime Faschisten braucht ihr 5–10 Spieler.';
   const fascists = secretFascistsCount();
   app.innerHTML = `<main class="app-shell"><div class="screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
-    <header class="page-heading"><div class="overline"></div><h1>Set the scene.</h1><p>${game.description}</p></header>
+    <header class="page-heading"><div class="overline"></div><h1>Alles vorbereiten.</h1><p>${game.description}</p></header>
     <div class="settings">
-      ${state.game !== 'dice' ? `<div class="setting-row"><div><span class="setting-name">Players</span><span class="setting-caption">Around the phone</span></div>${playerWheel()}</div>` : ''}
-      ${state.game === 'dice' ? `<div class="setting-row"><div><span class="setting-name">Dice</span><span class="setting-caption">How many to roll</span></div>${numberWheel('dice-count', 'Number of dice', 1, 12, settings.diceCount)}</div>
-      <div class="setting-row"><div><span class="setting-name">Throws</span><span class="setting-caption">Including the first throw</span></div>${numberWheel('dice-throws', 'Number of throws including the first', 1, 10, settings.diceThrows)}</div>` : ''}
-      ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Keep them guessing</span></div>${numberWheel('roles', `Number of ${game.rolePlural.toLowerCase()}`, 1, settings.players - 1, count)}</div>` : ''}
-      ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Fascists</span><span class="setting-caption">Including the Leader</span></div>${numberWheel('roles', 'Number of fascists including the Leader', 1, Math.floor((settings.players - 1) / 2), fascists)}</div>` : ''}
+      ${state.game !== 'dice' ? `<div class="setting-row"><div><span class="setting-name">Spieler</span><span class="setting-caption">Rund ums Handy</span></div>${playerWheel()}</div>` : ''}
+      ${state.game === 'dice' ? `<div class="setting-row"><div><span class="setting-name">Würfel</span><span class="setting-caption">Anzahl der Würfel</span></div>${numberWheel('dice-count', 'Anzahl der Würfel', 1, 12, settings.diceCount)}</div>
+      <div class="setting-row"><div><span class="setting-name">Würfe</span><span class="setting-caption">Der erste Wurf zählt mit</span></div>${numberWheel('dice-throws', 'Anzahl der Würfe inklusive des ersten', 1, 10, settings.diceThrows)}</div>` : ''}
+      ${game.countKey && state.game !== 'artist' ? `<div class="setting-row"><div><span class="setting-name">${game.rolePlural}</span><span class="setting-caption">Lasst sie rätseln</span></div>${numberWheel('roles', `Anzahl: ${game.rolePlural.toLowerCase()}`, 1, settings.players - 1, count)}</div>` : ''}
+      ${state.game === 'secretFascists' ? `<div class="setting-row"><div><span class="setting-name">Faschisten</span><span class="setting-caption">Der Anführer zählt mit</span></div>${numberWheel('roles', 'Anzahl der Faschisten einschließlich des Anführers', 1, Math.floor((settings.players - 1) / 2), fascists)}</div>` : ''}
       ${state.game === 'spy' ? `
-      <div class="option-section"><span class="setting-name">Game length</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} min</button>`).join('')}</div></div>
-      <div class="option-section"><span class="setting-name">Category</span><div class="options">${[...Object.keys(categories), ...customCategories.keys()].map(name => `<button class="option ${settings.category === name ? 'selected' : ''}" data-action="category" data-value="${escapeHtml(name)}" aria-pressed="${settings.category === name}">${escapeHtml(name)}</button>`).join('')}<button class="option category-add" data-action="add-category" aria-label="Add a category">+</button></div></div>` : ''}
-      ${state.game === 'artist' ? `<div class="option-section"><span class="setting-name">Draw on</span><div class="options">${[['paper', 'Paper'], ['phone', 'Phone']].map(([value, name]) => `<button class="option ${settings.drawingMode === value ? 'selected' : ''}" data-action="drawing-mode" data-value="${value}" aria-pressed="${settings.drawingMode === value}">${name}</button>`).join('')}</div></div>` : ''}
-      ${state.game === 'mystery' ? `<div class="sf-setup-note">Choose a setting and enter names next. The app controls the solution and evidence.</div>` : ''}
-      ${state.game === 'secretFascists' ? `<div class="sf-setup-note">Choose 5–10 players and agree on player numbers in clockwise order. The Leader is on the Fascist team. Liberals win with five Liberal policies or by eliminating the Leader. Fascists win with six Fascist policies, or if the Leader is elected Chancellor after three Fascist policies.</div>
-      <details class="sf-rules"><summary>How to play</summary><p>Pass the phone privately to reveal roles. Fascists know the Leader and each other; the Leader knows their ally only with 5–6 players.</p><p>The President nominates an eligible Chancellor. Everyone still playing votes simultaneously; enter the number of yes votes. After three rejected governments, the top policy is enacted automatically and term limits reset.</p><p>An elected President privately discards one of three policies. The Chancellor privately enacts one of the remaining two. The phone announces the result and guides any presidential action. With five Fascist policies, the Chancellor may request a veto.</p></details>` : ''}
+      <div class="option-section"><span class="setting-name">Spieldauer</span><div class="options">${[3, 5, 10, 15].map(n => `<button class="option ${settings.minutes === n ? 'selected' : ''}" data-action="minutes" data-value="${n}" aria-pressed="${settings.minutes === n}">${n} Min.</button>`).join('')}</div></div>
+      <div class="option-section"><span class="setting-name">Kategorie</span><div class="options">${[...Object.keys(categories), ...customCategories.keys()].map(name => `<button class="option ${settings.category === name ? 'selected' : ''}" data-action="category" data-value="${escapeHtml(name)}" aria-pressed="${settings.category === name}">${escapeHtml(name)}</button>`).join('')}<button class="option category-add" data-action="add-category" aria-label="Kategorie hinzufügen">+</button></div></div>` : ''}
+      ${state.game === 'artist' ? `<div class="option-section"><span class="setting-name">Zeichnen auf</span><div class="options">${[['paper', 'Papier'], ['phone', 'Handy']].map(([value, name]) => `<button class="option ${settings.drawingMode === value ? 'selected' : ''}" data-action="drawing-mode" data-value="${value}" aria-pressed="${settings.drawingMode === value}">${name}</button>`).join('')}</div></div>` : ''}
+      ${state.game === 'mystery' ? `<div class="sf-setup-note">Wählt einen Schauplatz. Als Nächstes gebt ihr eure Namen ein. Die App verwaltet Lösung und Beweise.</div>` : ''}
+      ${state.game === 'secretFascists' ? `<div class="sf-setup-note">Wählt 5–10 Spieler und legt eine Reihenfolge im Uhrzeigersinn fest. Der Anführer gehört zum faschistischen Team. Die Liberalen gewinnen mit fünf liberalen Gesetzen oder wenn sie den Anführer ausschalten. Die Faschisten gewinnen mit sechs faschistischen Gesetzen oder wenn der Anführer nach drei faschistischen Gesetzen zum Kanzler gewählt wird.</div>
+      <details class="sf-rules"><summary>Spielregeln</summary><p>Gebt das Handy herum, damit jeder seine Rolle geheim ansehen kann. Die Faschisten kennen den Anführer und einander; bei 5–6 Spielern kennt der Anführer seinen Verbündeten.</p><p>Der Präsident nominiert einen wählbaren Kanzler. Alle noch aktiven Spieler stimmen gleichzeitig ab. Gebt die Anzahl der Ja-Stimmen ein. Nach drei abgelehnten Regierungen wird automatisch das oberste Gesetz verabschiedet und die Amtszeitbeschränkung zurückgesetzt.</p><p>Der gewählte Präsident wirft geheim eines von drei Gesetzen ab. Der Kanzler verabschiedet geheim eines der beiden übrigen Gesetze. Das Handy zeigt das Ergebnis an und führt durch mögliche Aktionen des Präsidenten. Bei fünf faschistischen Gesetzen kann der Kanzler ein Veto beantragen.</p></details>` : ''}
     </div>
-    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>${state.game === 'dice' ? 'Roll the dice' : "Let's play"} <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${state.game === 'dice' ? 'The first throw rolls every die.' : validPlayerCount ? "You'll pass the phone to each player next." : invalidMessage}</p></div>
+    <div class="settings-action"><button class="primary-button" data-action="start" ${validPlayerCount ? '' : 'disabled'}>${state.game === 'dice' ? 'Würfeln' : 'Los geht’s'} <span class="icon-arrow diagonal" aria-hidden="true"></span></button><p class="helper">${state.game === 'dice' ? 'Beim ersten Wurf werden alle Würfel geworfen.' : validPlayerCount ? 'Als Nächstes gebt ihr das Handy reihum weiter.' : invalidMessage}</p></div>
   </div></main>`;
   if (state.game === 'dice') {
     initNumberWheel('dice-count', 1, 12, () => settings.diceCount, value => { settings.diceCount = value; });
@@ -324,7 +324,7 @@ function setup() {
     if (state.game === 'secretFascists' || state.game === 'mystery') {
       const valid = settings.players >= (state.game === 'mystery' ? 4 : 5) && settings.players <= 10;
       app.querySelector('[data-action="start"]').disabled = !valid;
-      app.querySelector('.settings-action .helper').textContent = valid ? "You'll pass the phone to each player next." : invalidMessage;
+      app.querySelector('.settings-action .helper').textContent = valid ? 'Als Nächstes gebt ihr das Handy reihum weiter.' : invalidMessage;
     }
   });
 }
@@ -334,13 +334,13 @@ function addCategory() {
   dialog.className = 'category-dialog';
   dialog.setAttribute('aria-labelledby', 'category-dialog-title');
   dialog.innerHTML = `<form class="category-form">
-    <h2 id="category-dialog-title">Make it yours.</h2>
-    <p>Enter a category and we'll generate up to 50 ideas for your game.</p>
-    <label for="category-name">Category name</label>
-    <input id="category-name" name="category" maxlength="80" required autocomplete="off" placeholder="e.g. Musical instruments">
+    <h2 id="category-dialog-title">Mach es zu deinem Spiel.</h2>
+    <p>Gib eine Kategorie ein. Wir erstellen bis zu 50 Begriffe für dein Spiel.</p>
+    <label for="category-name">Name der Kategorie</label>
+    <input id="category-name" name="category" maxlength="80" required autocomplete="off" placeholder="z. B. Musikinstrumente">
     <p class="category-status" role="status" aria-live="polite"></p>
-    <button class="primary-button" type="submit">Generate category</button>
-    <button class="category-cancel" type="button">Cancel</button>
+    <button class="primary-button" type="submit">Kategorie erstellen</button>
+    <button class="category-cancel" type="button">Abbrechen</button>
   </form>`;
   app.appendChild(dialog);
   const form = dialog.querySelector('form');
@@ -358,17 +358,17 @@ function addCategory() {
     if (submit.disabled) return;
     const name = input.value.trim();
     if (!name || /[\u0000-\u001f\u007f]/.test(name)) {
-      status.textContent = 'Enter a valid category name.';
+      status.textContent = 'Gib einen gültigen Kategorienamen ein.';
       return;
     }
     if ([...Object.keys(categories), ...customCategories.keys()].some(existing => existing.toLowerCase() === name.toLowerCase())) {
-      status.textContent = 'That category already exists.';
+      status.textContent = 'Diese Kategorie gibt es bereits.';
       return;
     }
     controller = new AbortController();
     submit.disabled = true;
     input.disabled = true;
-    status.textContent = 'Generating your category...';
+    status.textContent = 'Kategorie wird erstellt …';
     try {
       const response = await fetch('/api/generate-category', {
         method: 'POST',
@@ -378,15 +378,15 @@ function addCategory() {
       });
       const result = await response.json();
       if (!dialog.open) return;
-      if (!response.ok) throw new Error(result.error || 'Could not generate this category. Please try again.');
-      if (!isWordList(result.words) || result.words.length > 50) throw new Error('Received an invalid category list. Please try again.');
+      if (!response.ok) throw new Error(result.error || 'Diese Kategorie konnte nicht erstellt werden. Bitte versuche es erneut.');
+      if (!isWordList(result.words) || result.words.length > 50) throw new Error('Die Kategorienliste ist ungültig. Bitte versuche es erneut.');
       customCategories.set(name, result.words);
       settings.category = name;
       dialog.close();
       setup();
     } catch (error) {
       if (controller.signal.aborted || !dialog.open) return;
-      status.textContent = error instanceof SyntaxError ? 'Category generation needs a Vercel server. Please try again.' : error.message || 'Could not generate this category. Please try again.';
+      status.textContent = error instanceof SyntaxError ? 'Zum Erstellen einer Kategorie wird ein Vercel-Server benötigt. Bitte versuche es erneut.' : error instanceof TypeError ? 'Die Verbindung ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.' : error.message || 'Diese Kategorie konnte nicht erstellt werden. Bitte versuche es erneut.';
       submit.disabled = false;
       input.disabled = false;
     }
@@ -456,18 +456,18 @@ function placeDice(indices) {
 function drawDice() {
   const remaining = settings.diceThrows - diceGame.throwsUsed;
   const canSelect = !diceGame.rolling && remaining > 0;
-  const instruction = diceGame.rolling ? 'The dice are rolling...' : remaining ? 'Tap the dice you want to throw again.' : 'Your throws are complete.';
+  const instruction = diceGame.rolling ? 'Die Würfel rollen …' : remaining ? 'Tippe die Würfel an, die du erneut werfen möchtest.' : 'Alle Würfe sind aufgebraucht.';
   app.innerHTML = `<main class="app-shell"><div class="screen dice-screen theme-dice">
-    ${topbar('DICES', 'dice-settings')}
-    <header class="page-heading"><div class="overline">Roll ${diceGame.throwsUsed} of ${settings.diceThrows}</div><h1>Let them roll.</h1><p>${instruction}</p></header>
+    ${topbar('WÜRFEL', 'dice-settings')}
+    <header class="page-heading"><div class="overline">Wurf ${diceGame.throwsUsed} von ${settings.diceThrows}</div><h1>Los geht’s.</h1><p>${instruction}</p></header>
     <div class="dice-table" style="--die-size: ${diceGame.size}px">${diceGame.values.map((value, index) => {
       const selected = diceGame.selected.has(index);
       return `<button class="die ${selected ? 'selected' : ''}" style="${diePositionStyle(diceGame.positions[index])}" data-action="dice-select" data-value="${index}" aria-label="Die ${index + 1}: ${value}" aria-pressed="${selected}" ${canSelect ? '' : 'disabled'}>${diceFace(value)}</button>`;
     }).join('')}</div>
-    <p class="dice-status" role="status">${remaining} ${remaining === 1 ? 'rethrow' : 'rethrows'} left</p>
+    <p class="dice-status" role="status">${remaining} ${remaining === 1 ? 'Wurf' : 'Würfe'} übrig</p>
     <div class="dice-actions">
-      ${remaining ? `<button class="primary-button" data-action="dice-roll" ${diceGame.rolling || !diceGame.selected.size ? 'disabled' : ''}>Rethrow selected <span class="icon-arrow diagonal" aria-hidden="true"></span></button>` : ''}
-      <button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="dice-new" ${diceGame.rolling ? 'disabled' : ''}>New round</button>
+      ${remaining ? `<button class="primary-button" data-action="dice-roll" ${diceGame.rolling || !diceGame.selected.size ? 'disabled' : ''}>Ausgewählte erneut werfen <span class="icon-arrow diagonal" aria-hidden="true"></span></button>` : ''}
+      <button class="${remaining ? 'secondary-button' : 'primary-button'}" data-action="dice-new" ${diceGame.rolling ? 'disabled' : ''}>Neue Runde</button>
     </div>
   </div></main>`;
 }
@@ -515,14 +515,14 @@ function startGame() {
     return;
   }
   if (state.game === 'mystery') {
-    if (settings.players < 4 || settings.players > 10) throw new Error('Murder Mystery requires 4 to 10 players.');
+    if (settings.players < 4 || settings.players > 10) throw new Error('Für das Krimispiel braucht ihr 4 bis 10 Spieler.');
     state.screen = 'mystery';
     mysteryUI = createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { mysteryUI = null; home(); } });
     mysteryUI.start(settings.players);
     return;
   }
   if (state.game === 'secretFascists') {
-    if (settings.players < 5 || settings.players > 10) throw new Error('Secret Fascists requires 5 to 10 players.');
+    if (settings.players < 5 || settings.players > 10) throw new Error('Für Geheime Faschisten braucht ihr 5 bis 10 Spieler.');
     state.screen = 'secret-fascists';
     secretFascistsUI = createSecretFascistsUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home: () => { secretFascistsUI = null; home(); } });
     secretFascistsUI.start(settings.players, secretFascistsCount());
@@ -590,9 +590,9 @@ function gameLogo() {
   return logos[state.game];
 }
 
-function flipCard({ action, label, text, hint, frontTitle = 'Tap to reveal', frontHint = 'For your eyes only', disabled = false, revealed = false, extraClass = '' }) {
+function flipCard({ action, label, text, hint, frontTitle = 'Tippen zum Aufdecken', frontHint = 'Nur für dich', disabled = false, revealed = false, extraClass = '' }) {
   const logo = gameLogo();
-  return `<div class="flip-wrap ${extraClass}"><button class="flip-card ${revealed ? 'flipped' : ''}" data-action="${action}" aria-label="${revealed ? 'Hide your card' : 'Reveal your card'}" aria-pressed="${revealed}" ${disabled ? 'disabled' : ''}>
+  return `<div class="flip-wrap ${extraClass}"><button class="flip-card ${revealed ? 'flipped' : ''}" data-action="${action}" aria-label="${revealed ? 'Karte verbergen' : 'Karte aufdecken'}" aria-pressed="${revealed}" ${disabled ? 'disabled' : ''}>
     <span class="flip-inner">
     <span class="face face-front" aria-hidden="${revealed}"><span class="deal-logo" aria-hidden="true">${logo}</span><strong>${escapeHtml(frontTitle)}</strong><small>${escapeHtml(frontHint)}</small></span>
     <span class="face face-back" aria-hidden="${!revealed}"><span class="deal-logo" aria-hidden="true">${logo}</span><span class="overline">${escapeHtml(label)}</span><strong>${escapeHtml(text)}</strong><small>${escapeHtml(hint)}</small></span>
@@ -609,7 +609,7 @@ function setFlipVisibility(card, revealed, label) {
 }
 
 function promptText() {
-  return state.game === 'charades' ? state.prompt : `Who is most likely to ${state.prompt}?`;
+  return state.game === 'charades' ? state.prompt : `Wer würde am ehesten ${state.prompt}?`;
 }
 
 function promptScreen() {
@@ -617,16 +617,16 @@ function promptScreen() {
   const isCharades = state.game === 'charades';
   const ready = state.promptPhase === 'ready';
   const acting = state.promptPhase === 'acting';
-  const title = ready ? 'Pass the phone.' : acting ? 'Act it out.' : isCharades ? 'Your secret prompt.' : 'Read it aloud.';
-  const instructions = ready ? `Hand the phone to player ${state.player + 1}.` : acting ? 'Everyone else, guess what they are acting out. No talking!' : isCharades ? 'Only you should see this. Tap the card to hide it when you are ready.' : 'Everyone points at the player who best fits.';
+  const title = ready ? 'Gib das Handy weiter.' : acting ? 'Stell es dar.' : isCharades ? 'Dein geheimer Begriff.' : 'Lies es laut vor.';
+  const instructions = ready ? `Gib das Handy an Spieler ${state.player + 1}.` : acting ? 'Alle anderen raten, was dargestellt wird. Nicht sprechen!' : isCharades ? 'Nur du darfst das sehen. Tippe auf die Karte, um sie zu verbergen.' : 'Alle zeigen auf die Person, auf die es am besten zutrifft.';
   app.innerHTML = `<main class="app-shell"><div class="screen timer-screen theme-${state.game}">
     ${topbar(games[state.game].title.toUpperCase(), 'home')}
     <div class="timer-content">
-      <div class="player-pill">Player ${state.player + 1} of ${settings.players}</div>
+      <div class="player-pill">Spieler ${state.player + 1} von ${settings.players}</div>
       <h1>${title}</h1><p>${instructions}</p>
-      ${flipCard({ action: 'prompt-flip', label: isCharades ? 'Your prompt' : 'Most likely to', text: acting ? '' : promptText(), hint: isCharades ? 'Tap to hide' : 'Read the question aloud', frontTitle: acting ? 'Over to you' : 'Tap to reveal', frontHint: acting ? 'No talking!' : isCharades ? 'For your eyes only' : 'Pass it around', disabled: acting, extraClass: 'prompt-flip' })}
+      ${flipCard({ action: 'prompt-flip', label: isCharades ? 'Dein Begriff' : 'Wer würde am ehesten …?', text: acting ? '' : promptText(), hint: isCharades ? 'Tippen zum Verbergen' : 'Lies die Frage laut vor', frontTitle: acting ? 'Du bist dran' : 'Tippen zum Aufdecken', frontHint: acting ? 'Nicht sprechen!' : isCharades ? 'Nur für dich' : 'Gib das Handy weiter', disabled: acting, extraClass: 'prompt-flip' })}
     </div>
-    <div class="timer-action"><button class="primary-button" data-action="prompt-next" ${ready || (isCharades && !acting) ? 'hidden' : ''}>Next player <span class="icon-arrow" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">End game</button></div>
+    <div class="timer-action"><button class="primary-button" data-action="prompt-next" ${ready || (isCharades && !acting) ? 'hidden' : ''}>Nächster Spieler <span class="icon-arrow" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">Spiel beenden</button></div>
   </div></main>`;
 }
 
@@ -635,16 +635,16 @@ function flipPrompt() {
   if (state.promptPhase === 'ready') {
     const isCharades = state.game === 'charades';
     state.promptPhase = 'revealed';
-    setFlipVisibility(card, true, `${isCharades ? 'Hide prompt' : 'Prompt'}: ${promptText()}`);
-    app.querySelector('.timer-content h1').textContent = isCharades ? 'Your secret prompt.' : 'Read it aloud.';
-    app.querySelector('.timer-content > p').textContent = isCharades ? 'Only you should see this. Tap the card to hide it when you are ready.' : 'Everyone points at the player who best fits.';
+    setFlipVisibility(card, true, `${isCharades ? 'Begriff verbergen' : 'Frage'}: ${promptText()}`);
+    app.querySelector('.timer-content h1').textContent = isCharades ? 'Dein geheimer Begriff.' : 'Lies es laut vor.';
+    app.querySelector('.timer-content > p').textContent = isCharades ? 'Nur du darfst das sehen. Tippe auf die Karte, um sie zu verbergen.' : 'Alle zeigen auf die Person, auf die es am besten zutrifft.';
     if (!isCharades) {
       card.disabled = true;
       app.querySelector('[data-action="prompt-next"]').hidden = false;
     }
   } else if (state.game === 'charades' && state.promptPhase === 'revealed') {
     state.promptPhase = 'closing';
-    setFlipVisibility(card, false, 'Prompt hidden');
+    setFlipVisibility(card, false, 'Begriff verborgen');
     card.disabled = true;
     state.dealTimeout = setTimeout(() => {
       state.promptPhase = 'acting';
@@ -659,19 +659,19 @@ function deal() {
   const passing = state.dealPhase === 'passing';
   const revealed = state.dealPhase === 'revealed';
   const secretRole = role.word === null;
-  const label = secretRole ? 'Your secret role' : state.game === 'spy' ? settings.category : 'Your word';
-  const text = secretRole ? `You are ${state.game === 'spy' ? 'a spy' : state.game === 'artist' ? 'the fake artist' : 'an imposter'}` : role.word;
-  const hint = state.game === 'spy' ? (secretRole ? 'Blend in and figure out the secret word.' : 'Find the spies without giving the word away.') : state.game === 'artist' ? (secretRole ? 'You don’t know the word. Blend in as you draw.' : 'Keep the word secret and draw it together.') : state.game === 'imposter' && secretRole ? 'Blend in and figure out the secret word.' : 'Keep your word secret. Give a one-word clue.';
+  const label = secretRole ? 'Deine geheime Rolle' : state.game === 'spy' ? settings.category : 'Dein Wort';
+  const text = secretRole ? `Du bist ${state.game === 'spy' ? 'ein Spion' : state.game === 'artist' ? 'der falsche Künstler' : 'ein Hochstapler'}` : role.word;
+  const hint = state.game === 'spy' ? (secretRole ? 'Tarn dich und finde das geheime Wort heraus.' : 'Findet die Spione, ohne das Wort zu verraten.') : state.game === 'artist' ? (secretRole ? 'Du kennst das Wort nicht. Tu beim Zeichnen so, als wüsstest du es.' : 'Halte das Wort geheim und zeichnet gemeinsam.') : state.game === 'imposter' && secretRole ? 'Tarn dich und finde das geheime Wort heraus.' : 'Halte dein Wort geheim. Gib einen Hinweis mit einem Wort.';
   app.innerHTML = `<main class="app-shell"><div class="screen deal-screen theme-${state.game}">
-    ${topbar('PASS THE PHONE', 'setup')}
+    ${topbar('HANDY WEITERGEBEN', 'setup')}
     <div class="deal-content">
-      <div class="player-pill">Player ${state.player + 1} of ${settings.players}</div>
-      <h1 aria-live="polite">${passing ? (state.finalHandoff ? 'All set.' : 'Pass it on.') : revealed ? 'Keep it secret.' : 'Your eyes only.'}</h1>
-      <p>${passing ? (state.finalHandoff ? 'Everyone has seen their card. The game is starting.' : `Hand the phone to player ${state.player + 1}.`) : revealed ? 'Remember your role, then tap the card to close it.' : 'Make sure no one else is looking, then tap to reveal your card.'}</p>
-      ${flipCard({ action: 'flip', label, text, hint, frontTitle: passing ? (state.finalHandoff ? 'Ready to play' : 'Pass the phone') : 'Tap to reveal', frontHint: passing ? (state.finalHandoff ? 'Starting shortly' : `Player ${state.player + 1} is next`) : 'For your eyes only', disabled: passing, revealed })}
-      <div class="progress-labels"><span>Passing the phone</span><span>${state.player + 1} / ${settings.players}</span></div><div class="progress-track"><div class="progress-fill" style="width: ${((state.player + 1) / settings.players) * 100}%"></div></div>
+      <div class="player-pill">Spieler ${state.player + 1} von ${settings.players}</div>
+      <h1 aria-live="polite">${passing ? (state.finalHandoff ? 'Alles bereit.' : 'Gib das Handy weiter.') : revealed ? 'Rolle geheim halten.' : 'Nur für dich.'}</h1>
+      <p>${passing ? (state.finalHandoff ? 'Alle haben ihre Karte gesehen. Das Spiel beginnt.' : `Gib das Handy an Spieler ${state.player + 1}.`) : revealed ? 'Merk dir deine Rolle und tippe dann auf die Karte, um sie zu schließen.' : 'Achte darauf, dass niemand zusieht, und tippe dann, um deine Karte aufzudecken.'}</p>
+      ${flipCard({ action: 'flip', label, text, hint, frontTitle: passing ? (state.finalHandoff ? 'Bereit zum Spielen' : 'Handy weitergeben') : 'Tippen zum Aufdecken', frontHint: passing ? (state.finalHandoff ? 'Es geht gleich los' : `Spieler ${state.player + 1} ist dran`) : 'Nur für dich', disabled: passing, revealed })}
+      <div class="progress-labels"><span>Handy wird herumgegeben</span><span>${state.player + 1} / ${settings.players}</span></div><div class="progress-track"><div class="progress-fill" style="width: ${((state.player + 1) / settings.players) * 100}%"></div></div>
     </div>
-    <div class="deal-action"><p class="helper">${passing ? 'Card hidden.' : revealed ? 'No peeking, everyone else.' : 'Your role is waiting behind the card.'}</p></div>
+    <div class="deal-action"><p class="helper">${passing ? 'Karte verborgen.' : revealed ? 'Alle anderen: nicht spicken!' : 'Deine Rolle wartet auf der Karte.'}</p></div>
   </div></main>`;
 }
 
@@ -680,21 +680,21 @@ function revealCard() {
   state.dealPhase = 'revealed';
   if (state.game === 'spy' && state.player === settings.players - 1) unlockAudio();
   const card = app.querySelector('.flip-card');
-  setFlipVisibility(card, true, `Hide your card. Your card: ${card.querySelector('.face-back strong').textContent}. ${card.querySelector('.face-back small').textContent}`);
-  app.querySelector('.deal-content h1').textContent = 'Keep it secret.';
-  app.querySelector('.deal-content > p').textContent = 'Remember your role, then tap the card to close it.';
-  app.querySelector('.deal-action .helper').textContent = 'No peeking, everyone else.';
+  setFlipVisibility(card, true, `Karte verbergen. Deine Karte: ${card.querySelector('.face-back strong').textContent}. ${card.querySelector('.face-back small').textContent}`);
+  app.querySelector('.deal-content h1').textContent = 'Rolle geheim halten.';
+  app.querySelector('.deal-content > p').textContent = 'Merk dir deine Rolle und tippe dann auf die Karte, um sie zu schließen.';
+  app.querySelector('.deal-action .helper').textContent = 'Alle anderen: nicht spicken!';
 }
 
 function closeCard() {
   if (state.dealPhase !== 'revealed') return;
   state.dealPhase = 'closing';
   const card = app.querySelector('.flip-card');
-  setFlipVisibility(card, false, 'Card closing');
+  setFlipVisibility(card, false, 'Karte wird geschlossen');
   card.disabled = true;
-  app.querySelector('.deal-content h1').textContent = 'Card closed.';
-  app.querySelector('.deal-content > p').textContent = 'Get ready to pass the phone.';
-  app.querySelector('.deal-action .helper').textContent = 'Your role is hidden.';
+  app.querySelector('.deal-content h1').textContent = 'Karte geschlossen.';
+  app.querySelector('.deal-content > p').textContent = 'Mach dich bereit, das Handy weiterzugeben.';
+  app.querySelector('.deal-action .helper').textContent = 'Deine Rolle ist verborgen.';
   state.dealTimeout = setTimeout(beginHandoff, 600);
 }
 
@@ -735,25 +735,25 @@ function drawingScreen() {
   const drawn = state.strokes.length > state.drawingTurn;
   if (!isPhone) {
     app.innerHTML = `<main class="app-shell"><div class="screen timer-screen theme-artist">
-      ${topbar('FAKE ARTIST', 'home')}
-      <div class="timer-content"><div class="player-pill">Paper &amp; pen</div><h1>Make your mark.</h1><p>Take turns adding one line each to the same drawing. Go around twice, then vote for the fake artist.</p></div>
-      <div class="timer-action"><button class="primary-button" data-action="drawing-vote">Start voting <span class="icon-arrow" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">End game</button></div>
+      ${topbar('FALSCHER KÜNSTLER', 'home')}
+      <div class="timer-content"><div class="player-pill">Papier und Stift</div><h1>Setz den ersten Strich.</h1><p>Zeichnet reihum je eine Linie zum selben Bild. Geht zweimal herum und stimmt dann ab, wer der falsche Künstler ist.</p></div>
+      <div class="timer-action"><button class="primary-button" data-action="drawing-vote">Abstimmung starten <span class="icon-arrow" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">Spiel beenden</button></div>
     </div></main>`;
     return;
   }
 
   app.innerHTML = `<main class="app-shell"><div class="screen drawing-screen theme-artist">
-    ${topbar('FAKE ARTIST', complete ? 'drawing-vote' : 'home')}
-    <div class="drawing-heading"><div><div class="overline">${complete ? 'The finished drawing' : `Round ${Math.floor(state.drawingTurn / settings.players) + 1} of 2`}</div><h1>${complete ? 'Your masterpiece.' : `Player ${player + 1}, draw.`}</h1></div>${complete ? '' : `<span class="drawing-color" style="background:${drawingColors[player]}" aria-label="Player ${player + 1} drawing color"></span>`}</div>
-    <p class="drawing-instruction">${complete ? 'Take a look, then return to the vote.' : 'Draw one continuous line, then pass the phone.'}</p>
-    <div class="drawing-pad"><canvas aria-label="Shared drawing canvas${complete ? ', view only' : ''}"></canvas></div>
-    <div class="drawing-actions">${complete ? '<button class="primary-button" data-action="drawing-vote">Back to vote <span class="icon-arrow" aria-hidden="true"></span></button>' : `<button class="secondary-button drawing-undo" data-action="drawing-undo" ${drawn ? '' : 'disabled'}>Undo line</button><button class="primary-button" data-action="drawing-next" ${drawn ? '' : 'disabled'}>${state.drawingTurn === settings.players * 2 - 1 ? 'Start voting' : 'Next player'} <span class="icon-arrow" aria-hidden="true"></span></button>`}</div>
+    ${topbar('FALSCHER KÜNSTLER', complete ? 'drawing-vote' : 'home')}
+    <div class="drawing-heading"><div><div class="overline">${complete ? 'Fertige Zeichnung' : `Runde ${Math.floor(state.drawingTurn / settings.players) + 1} von 2`}</div><h1>${complete ? 'Euer Meisterwerk.' : `Spieler ${player + 1}, zeichne.`}</h1></div>${complete ? '' : `<span class="drawing-color" style="background:${drawingColors[player]}" aria-label="Zeichenfarbe von Spieler ${player + 1}"></span>`}</div>
+    <p class="drawing-instruction">${complete ? 'Schaut euch das Bild an und kehrt dann zur Abstimmung zurück.' : 'Zeichne eine durchgehende Linie und gib dann das Handy weiter.'}</p>
+    <div class="drawing-pad"><canvas aria-label="Gemeinsame Zeichenfläche${complete ? ', nur ansehen' : ''}"></canvas></div>
+    <div class="drawing-actions">${complete ? '<button class="primary-button" data-action="drawing-vote">Zur Abstimmung <span class="icon-arrow" aria-hidden="true"></span></button>' : `<button class="secondary-button drawing-undo" data-action="drawing-undo" ${drawn ? '' : 'disabled'}>Linie rückgängig</button><button class="primary-button" data-action="drawing-next" ${drawn ? '' : 'disabled'}>${state.drawingTurn === settings.players * 2 - 1 ? 'Abstimmung starten' : 'Nächster Spieler'} <span class="icon-arrow" aria-hidden="true"></span></button>`}</div>
   </div></main>`;
 
   const canvas = app.querySelector('canvas');
   const context = canvas.getContext('2d');
   if (!context) {
-    app.querySelector('.drawing-pad').textContent = 'Drawing is unavailable in this browser. Restart and choose paper instead.';
+    app.querySelector('.drawing-pad').textContent = 'Zeichnen wird von diesem Browser nicht unterstützt. Starte neu und wähle stattdessen Papier.';
     return;
   }
   let activePointer = null;
@@ -841,28 +841,28 @@ function eliminationScreen() {
   const allFound = state.eliminated.filter(i => state.roles[i].odd).length === settings[game.countKey];
   const last = state.eliminated[state.eliminated.length - 1];
   const artistFinished = isArtist && last !== undefined;
-  const result = last === undefined ? '' : `Player ${last + 1} ${state.roles[last].odd ? 'was' : 'was not'} ${isArtist ? 'the fake artist' : state.game === 'imposter' ? 'an imposter' : 'undercover'}.`;
-  const heading = artistFinished ? (allFound ? 'Caught!' : 'Fooled you.') : allFound ? 'All found.' : 'Make your case.';
-  const description = artistFinished ? (allFound ? 'The fake artist gets one guess at the word before it is revealed.' : 'The fake artist wins this round.') : isArtist ? 'Discuss the drawing together, then vote for the fake artist.' : allFound ? `You found all the ${state.game === 'imposter' ? 'imposters' : 'undercover players'}.` : state.game === 'imposter' ? 'Take turns giving a one-word clue. Imposters, blend in! Discuss, then choose someone to eliminate.' : 'Everyone gives a one-word clue for their word. Discuss, then choose someone to eliminate.';
+  const result = last === undefined ? '' : `Spieler ${last + 1} ${state.roles[last].odd ? 'war' : 'war nicht'} ${isArtist ? 'der falsche Künstler' : state.game === 'imposter' ? 'ein Hochstapler' : 'Undercover'}.`;
+  const heading = artistFinished ? (allFound ? 'Erwischt!' : 'Reingelegt!') : allFound ? 'Alle gefunden.' : 'Verteidigt euch.';
+  const description = artistFinished ? (allFound ? 'Der falsche Künstler darf das Wort einmal erraten, bevor es aufgedeckt wird.' : 'Der falsche Künstler gewinnt diese Runde.') : isArtist ? 'Besprecht gemeinsam die Zeichnung und stimmt dann ab, wer der falsche Künstler ist.' : allFound ? `Ihr habt alle ${state.game === 'imposter' ? 'Hochstapler' : 'Undercover-Spieler'} gefunden.` : state.game === 'imposter' ? 'Gebt reihum einen Hinweis mit einem Wort. Hochstapler: Tarnt euch! Diskutiert und wählt dann jemanden aus.' : 'Jeder gibt einen Hinweis mit einem Wort. Diskutiert und wählt dann jemanden aus.';
   app.innerHTML = `<main class="app-shell"><div class="screen elimination-screen theme-${state.game}">
     ${topbar(game.title.toUpperCase(), 'home')}
-    <header class="page-heading"><div class="overline">${allFound || artistFinished ? 'Round complete' : 'The game is on'}</div><h1>${heading}</h1><p>${description}</p></header>
-    ${result ? `<div class="elimination-result" role="status"><span>THE VERDICT</span><strong>${result}</strong></div>` : ''}
-    ${isArtist && state.artistRevealed ? `<div class="elimination-result" role="status"><span>THE WORD</span><strong>${escapeHtml(state.roles.find(role => !role.odd).word)}</strong><span>THE FAKE ARTIST WAS PLAYER ${state.roles.findIndex(role => role.odd) + 1}</span>${allFound ? '<small>If the fake artist guessed the word, they win. Otherwise, the artists win.</small>' : ''}</div>` : ''}
-    <div class="elimination-heading"><span class="setting-name">Players</span><span>${settings.players - state.eliminated.length} remaining</span></div>
+    <header class="page-heading"><div class="overline">${allFound || artistFinished ? 'Runde beendet' : 'Das Spiel läuft'}</div><h1>${heading}</h1><p>${description}</p></header>
+    ${result ? `<div class="elimination-result" role="status"><span>ERGEBNIS</span><strong>${result}</strong></div>` : ''}
+    ${isArtist && state.artistRevealed ? `<div class="elimination-result" role="status"><span>DAS WORT</span><strong>${escapeHtml(state.roles.find(role => !role.odd).word)}</strong><span>DER FALSCHE KÜNSTLER WAR SPIELER ${state.roles.findIndex(role => role.odd) + 1}</span>${allFound ? '<small>Errät der falsche Künstler das Wort, gewinnt er. Andernfalls gewinnen die Künstler.</small>' : ''}</div>` : ''}
+    <div class="elimination-heading"><span class="setting-name">Spieler</span><span>${settings.players - state.eliminated.length} übrig</span></div>
     <div class="player-list">${state.roles.map((role, i) => {
       const eliminated = state.eliminated.includes(i);
-      const status = eliminated ? (role.odd ? game.role : 'Not ' + game.role.toLowerCase()) : 'In the game';
-      return `<button class="player-row ${state.selected === i ? 'selected' : ''} ${eliminated ? 'eliminated' : ''}" data-action="select-player" data-value="${i}" aria-pressed="${state.selected === i}" ${eliminated || allFound || artistFinished ? 'disabled' : ''}><span class="player-avatar">${i + 1}</span><span class="player-name">Player ${i + 1}<small>${status}</small></span><span class="player-select" aria-hidden="true"></span></button>`;
+      const status = eliminated ? (role.odd ? game.role : 'Nicht ' + game.role.toLowerCase()) : 'Im Spiel';
+      return `<button class="player-row ${state.selected === i ? 'selected' : ''} ${eliminated ? 'eliminated' : ''}" data-action="select-player" data-value="${i}" aria-pressed="${state.selected === i}" ${eliminated || allFound || artistFinished ? 'disabled' : ''}><span class="player-avatar">${i + 1}</span><span class="player-name">Spieler ${i + 1}<small>${status}</small></span><span class="player-select" aria-hidden="true"></span></button>`;
     }).join('')}</div>
-    <div class="elimination-action">${isArtist && artistFinished && !state.artistRevealed ? '<button class="primary-button" data-action="artist-reveal">Reveal the word <span class="icon-arrow diagonal" aria-hidden="true"></span></button>' : allFound || artistFinished ? '<button class="primary-button" data-action="setup">Play again <span class="icon-arrow diagonal" aria-hidden="true"></span></button>' : `<button class="primary-button" data-action="eliminate" ${state.selected === null ? 'disabled' : ''}>${state.selected === null ? 'Choose a player' : `${isArtist ? 'Vote for' : 'Eliminate'} player ${state.selected + 1}`} <span class="icon-arrow" aria-hidden="true"></span></button>`}${isArtist && settings.drawingMode === 'phone' ? '<button class="secondary-button" data-action="view-drawing">View drawing</button>' : ''}<button class="secondary-button" data-action="home">End game</button></div>
+    <div class="elimination-action">${isArtist && artistFinished && !state.artistRevealed ? '<button class="primary-button" data-action="artist-reveal">Wort aufdecken <span class="icon-arrow diagonal" aria-hidden="true"></span></button>' : allFound || artistFinished ? '<button class="primary-button" data-action="setup">Noch einmal spielen <span class="icon-arrow diagonal" aria-hidden="true"></span></button>' : `<button class="primary-button" data-action="eliminate" ${state.selected === null ? 'disabled' : ''}>${state.selected === null ? 'Spieler auswählen' : `${isArtist ? 'Für Spieler stimmen' : 'Spieler ausschalten'} ${state.selected + 1}`} <span class="icon-arrow" aria-hidden="true"></span></button>`}${isArtist && settings.drawingMode === 'phone' ? '<button class="secondary-button" data-action="view-drawing">Zeichnung ansehen</button>' : ''}<button class="secondary-button" data-action="home">Spiel beenden</button></div>
   </div></main>`;
 }
 
 function showAudioError() {
   state.audioError = true;
   const note = app.querySelector('.timer-note');
-  if (note) note.textContent = 'Sound is unavailable. Watch the timer for the end of the round.';
+  if (note) note.textContent = 'Ton nicht verfügbar. Achte auf den Timer, um das Rundenende mitzubekommen.';
 }
 
 function unlockAudio() {
@@ -908,14 +908,14 @@ function startTimer() {
 function timerScreen() {
   state.screen = 'timer';
   app.innerHTML = `<main class="app-shell"><div class="screen timer-screen theme-spy">
-    ${topbar('SPY', 'home')}
+    ${topbar('DER SPION', 'home')}
     <div class="timer-content">
-      <div class="player-pill">${escapeHtml(settings.category)} · ${settings.spies} ${settings.spies === 1 ? 'spy' : 'spies'}</div>
-      <h1 id="timer-heading">The game is on.</h1>
-      <div class="timer-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="45"></circle><circle class="ring-progress" cx="50" cy="50" r="45"></circle></svg><div class="timer-inner"><div class="timer-time" aria-live="off"></div><div class="timer-label">Remaining</div></div></div>
-      <div class="timer-note">${state.audioError ? 'Sound is unavailable. Watch the timer for the end of the round.' : 'Keep this screen open and your sound on<br>to hear when time is up.'}</div>
+      <div class="player-pill">${escapeHtml(settings.category)} · ${settings.spies} ${settings.spies === 1 ? 'Spion' : 'Spione'}</div>
+      <h1 id="timer-heading">Das Spiel läuft.</h1>
+      <div class="timer-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="45"></circle><circle class="ring-progress" cx="50" cy="50" r="45"></circle></svg><div class="timer-inner"><div class="timer-time" aria-live="off"></div><div class="timer-label">Verbleibend</div></div></div>
+      <div class="timer-note">${state.audioError ? 'Ton nicht verfügbar. Achte auf den Timer, um das Rundenende mitzubekommen.' : 'Lass diesen Bildschirm geöffnet und den Ton an,<br>damit du das Ende der Zeit hörst.'}</div>
     </div>
-    <div class="timer-action"><button class="primary-button" data-action="timer-toggle">Pause timer</button><button class="secondary-button" data-action="home">End game</button></div>
+    <div class="timer-action"><button class="primary-button" data-action="timer-toggle">Timer pausieren</button><button class="secondary-button" data-action="home">Spiel beenden</button></div>
   </div></main>`;
   updateTimer();
 }
@@ -931,11 +931,11 @@ function updateTimer() {
     state.endTime = 0;
     clearInterval(state.timer);
     ring();
-    app.querySelector('#timer-heading').textContent = "Time's up!";
-    app.querySelector('#timer-description').textContent = 'Time to make your guesses. Who was the spy?';
-    app.querySelector('.timer-label').textContent = 'Time is up';
-    app.querySelector('.timer-note').textContent = 'Discuss together, then reveal the spies.';
-    app.querySelector('.timer-action').innerHTML = '<button class="primary-button" data-action="setup">Play again <span class="icon-arrow diagonal" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">Back to games</button>';
+    app.querySelector('#timer-heading').textContent = 'Die Zeit ist um!';
+    app.querySelector('#timer-description').textContent = 'Zeit für eure Vermutungen. Wer war der Spion?';
+    app.querySelector('.timer-label').textContent = 'Zeit abgelaufen';
+    app.querySelector('.timer-note').textContent = 'Diskutiert gemeinsam und deckt dann die Spione auf.';
+    app.querySelector('.timer-action').innerHTML = '<button class="primary-button" data-action="setup">Noch einmal spielen <span class="icon-arrow diagonal" aria-hidden="true"></span></button><button class="secondary-button" data-action="home">Zurück zu den Spielen</button>';
   }
 }
 
@@ -985,13 +985,13 @@ app.addEventListener('click', event => {
       state.remaining = Math.max(0, state.endTime - Date.now());
       state.endTime = 0;
       clearInterval(state.timer);
-      button.textContent = 'Resume timer';
+      button.textContent = 'Timer fortsetzen';
       updateTimer();
     } else {
       unlockAudio();
       state.endTime = Date.now() + state.remaining;
       state.timer = window.setInterval(updateTimer, 250);
-      button.textContent = 'Pause timer';
+      button.textContent = 'Timer pausieren';
     }
   }
 });

@@ -1,9 +1,9 @@
 function createSecretFascists(playerCount, random = Math.random, teamSize = playerCount <= 6 ? 2 : playerCount <= 8 ? 3 : 4) {
   if (!Number.isInteger(playerCount) || playerCount < 5 || playerCount > 10) {
-    throw new Error('Secret Fascists requires 5 to 10 players.');
+    throw new Error('Geheime Faschisten erfordert 5 bis 10 Spieler.');
   }
   if (!Number.isInteger(teamSize) || teamSize < 1 || teamSize > Math.floor((playerCount - 1) / 2)) {
-    throw new Error('The Fascist team must include the Leader and remain a minority.');
+    throw new Error('Das faschistische Team muss den Anführer umfassen und eine Minderheit bleiben.');
   }
 
   function shuffleCards(cards) {
@@ -62,15 +62,15 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
 
   function playerName(player) {
     const name = game.names[player];
-    return name || `Player ${player + 1}`;
+    return name || `Spieler ${player + 1}`;
   }
 
   function playerNameError(name) {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 24 || /[\u0000-\u001f\u007f]/.test(name)) {
-      return 'Enter a name of up to 24 characters.';
+      return 'Gib einen Namen mit höchstens 24 Zeichen ein.';
     }
     if (game.names.some((existing, player) => player !== game.rolePlayer && existing.toLowerCase() === name.trim().toLowerCase())) {
-      return 'That name is already taken. Choose a different name.';
+      return 'Dieser Name ist bereits vergeben. Wähle einen anderen.';
     }
     return '';
   }
@@ -95,7 +95,7 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
       game.deck = shuffleCards([...game.deck, ...game.discard]);
       game.discard = [];
     }
-    if (game.deck.length < 3) throw new Error('Not enough policies remain in the deck.');
+    if (game.deck.length < 3) throw new Error('Es sind nicht genügend Gesetze im Stapel.');
   }
 
   function nextLivingPlayer(player) {
@@ -135,9 +135,9 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
     if (policy !== 'liberal' && policy !== 'fascist') throw new Error('Invalid policy.');
     game[policy]++;
     game.failures = 0;
-    const message = `${prefix}${policy === 'liberal' ? 'A Liberal' : 'A Fascist'} policy was enacted.`;
-    if (game.liberal === 5) return win('Liberals', 'Five Liberal policies were enacted.');
-    if (game.fascist === 6) return win('Fascists', 'Six Fascist policies were enacted.');
+    const message = `${prefix}${policy === 'liberal' ? 'Ein liberales' : 'Ein faschistisches'} Gesetz wurde verabschiedet.`;
+    if (game.liberal === 5) return win('Die Liberalen', 'Fünf liberale Gesetze wurden verabschiedet.');
+    if (game.fascist === 6) return win('Die Faschisten', 'Sechs faschistische Gesetze wurden verabschiedet.');
 
     prepareDeck();
     game.power = policy === 'fascist' && allowPower ? executivePower() : null;
@@ -155,29 +155,29 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
       prepareDeck();
       game.lastPresident = null;
       game.lastChancellor = null;
-      enact(game.deck.pop(), false, `${message} Three failed governments triggered an automatic policy. `);
+      enact(game.deck.pop(), false, `${message} Drei gescheiterte Regierungen haben ein automatisches Gesetz ausgelöst. `);
     } else {
       nextPresident();
-      announce(`${message} Election tracker: ${game.failures} of 3.`, 'nominate');
+      announce(`${message} Wahlleiste: ${game.failures} von 3.`, 'nominate');
     }
   }
 
   function roleDetails(player) {
-    if (game.roles[player] === 'liberal') return { role: 'Liberal', detail: 'You do not know the other roles.' };
+    if (game.roles[player] === 'liberal') return { role: 'Liberal', detail: 'Du kennst die Rollen der anderen nicht.' };
     const leader = game.roles.indexOf('leader');
     const allies = game.roles.map((role, index) => role === 'fascist' ? index : -1).filter(index => index !== -1 && index !== player);
     if (game.roles[player] === 'leader') {
       return {
-        role: 'The Leader',
+        role: 'Der Anführer',
         detail: allies.length === 0
-          ? 'You have no Fascist allies.'
+          ? 'Du hast keine faschistischen Verbündeten.'
           : playerCount <= 6
-          ? `Your Fascist ally is ${playerName(allies[0])}.`
-          : 'You do not know your Fascist allies.'
+          ? `Dein faschistischer Verbündeter ist ${playerName(allies[0])}.`
+          : 'Du kennst deine faschistischen Verbündeten nicht.'
       };
     }
-    const otherAllies = allies.length ? ` Other Fascist ${allies.length === 1 ? 'ally' : 'allies'}: ${allies.map(playerName).join(', ')}.` : '';
-    return { role: 'Fascist', detail: `The Leader is ${playerName(leader)}.${otherAllies}` };
+    const otherAllies = allies.length ? ` Weitere faschistische Verbündete: ${allies.map(playerName).join(', ')}.` : '';
+    return { role: 'Faschist', detail: `Der Anführer ist ${playerName(leader)}.${otherAllies}` };
   }
 
   function revealRole() {
@@ -193,7 +193,7 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
 
   function nominate(player) {
     requirePhase('nominate');
-    if (!eligibleChancellors().includes(player)) throw new Error('That player cannot be nominated.');
+    if (!eligibleChancellors().includes(player)) throw new Error('Dieser Spieler kann nicht nominiert werden.');
     game.chancellor = player;
     game.phase = 'vote';
   }
@@ -201,23 +201,23 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
   function vote(yesVotes) {
     requirePhase('vote');
     const voters = livingPlayers().length;
-    if (!Number.isInteger(yesVotes) || yesVotes < 0 || yesVotes > voters) throw new Error('Enter a valid vote count.');
+    if (!Number.isInteger(yesVotes) || yesVotes < 0 || yesVotes > voters) throw new Error('Gib eine gültige Anzahl an Stimmen ein.');
     if (yesVotes <= voters / 2) {
-      failedGovernment(`The government was rejected (${yesVotes} yes, ${voters - yesVotes} no).`);
+      failedGovernment(`Die Regierung wurde abgelehnt (${yesVotes} Ja, ${voters - yesVotes} Nein).`);
       return;
     }
     game.failures = 0;
     game.lastPresident = game.president;
     game.lastChancellor = game.chancellor;
     if (game.fascist >= 3 && game.roles[game.chancellor] === 'leader') {
-      win('Fascists', `${playerName(game.chancellor)} is the Leader and was elected Chancellor after three Fascist policies.`);
+      win('Die Faschisten', `${playerName(game.chancellor)} ist der Anführer und wurde nach drei faschistischen Gesetzen zum Kanzler gewählt.`);
       return;
     }
     prepareDeck();
     game.hand = [game.deck.pop(), game.deck.pop(), game.deck.pop()];
     game.vetoDenied = false;
-    const leaderCheck = game.fascist >= 3 ? ' The Chancellor is not the Leader.' : '';
-    announce(`The government was elected (${yesVotes} yes, ${voters - yesVotes} no).${leaderCheck}`, 'president-pass');
+    const leaderCheck = game.fascist >= 3 ? ' Der Kanzler ist nicht der Anführer.' : '';
+    announce(`Die Regierung wurde gewählt (${yesVotes} Ja, ${voters - yesVotes} Nein).${leaderCheck}`, 'president-pass');
   }
 
   function continueResult() {
@@ -252,14 +252,14 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
 
   function discardPolicy(index) {
     requirePhase('president-hand');
-    if (!Number.isInteger(index) || index < 0 || index >= game.hand.length) throw new Error('Choose a policy to discard.');
+    if (!Number.isInteger(index) || index < 0 || index >= game.hand.length) throw new Error('Wähle ein Gesetz zum Ablegen.');
     game.discard.push(game.hand.splice(index, 1)[0]);
     game.phase = 'chancellor-pass';
   }
 
   function enactPolicy(index) {
     requirePhase('chancellor-hand');
-    if (!Number.isInteger(index) || index < 0 || index >= game.hand.length) throw new Error('Choose a policy to enact.');
+    if (!Number.isInteger(index) || index < 0 || index >= game.hand.length) throw new Error('Wähle ein Gesetz zur Verabschiedung.');
     const policy = game.hand[index];
     game.discard.push(game.hand[1 - index]);
     game.hand = [];
@@ -268,18 +268,18 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
 
   function requestVeto() {
     requirePhase('chancellor-hand');
-    if (game.fascist < 5 || game.vetoDenied) throw new Error('A veto is not available.');
+    if (game.fascist < 5 || game.vetoDenied) throw new Error('Ein Veto ist nicht verfügbar.');
     game.phase = 'veto-pass';
   }
 
   function respondVeto(accept) {
     requirePhase('veto-decision');
-    if (typeof accept !== 'boolean') throw new Error('Choose whether to accept the veto.');
+    if (typeof accept !== 'boolean') throw new Error('Wähle, ob das Veto angenommen wird.');
     if (accept) {
       game.discard.push(...game.hand);
       game.hand = [];
       prepareDeck();
-      failedGovernment('The President accepted the veto.');
+      failedGovernment('Der Präsident hat das Veto angenommen.');
     } else {
       game.vetoDenied = true;
       game.phase = 'chancellor-pass';
@@ -295,7 +295,7 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
 
   function chooseTarget(player) {
     requirePhase('power-select');
-    if (!eligibleTargets().includes(player)) throw new Error('Choose an eligible player.');
+    if (!eligibleTargets().includes(player)) throw new Error('Wähle einen zulässigen Spieler.');
     game.target = player;
     if (game.power === 'investigate') {
       game.investigated.push(player);
@@ -304,24 +304,24 @@ function createSecretFascists(playerCount, random = Math.random, teamSize = play
       game.specialReturn = game.president;
       game.president = player;
       game.chancellor = null;
-      announce(`${playerName(player)} will lead the special election.`, 'nominate');
+      announce(`${playerName(player)} leitet die Sonderwahl.`, 'nominate');
     } else if (game.power === 'execute') {
       game.alive[player] = false;
       if (game.roles[player] === 'leader') {
-        win('Liberals', `${playerName(player)} was the Leader.`);
+        win('Die Liberalen', `${playerName(player)} war der Anführer.`);
       } else {
         nextPresident();
-        announce(`${playerName(player)} was eliminated and is not the Leader. Their party remains secret.`, 'nominate');
+        announce(`${playerName(player)} wurde ausgeschaltet und ist nicht der Anführer. Die Parteizugehörigkeit bleibt geheim.`, 'nominate');
       }
     } else {
-      throw new Error('No player-selection power is active.');
+      throw new Error('Es ist keine Spielerwahl-Aktion aktiv.');
     }
   }
 
   function finishPrivatePower() {
     requirePhase('investigate-reveal', 'peek-reveal');
     nextPresident();
-    announce('The presidential action is complete.', 'nominate');
+    announce('Die Aktion des Präsidenten ist abgeschlossen.', 'nominate');
   }
 
   return {

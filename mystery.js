@@ -1,8 +1,8 @@
 function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml, home }) {
   const traits = [
-    { name: 'badge', values: ['a sun badge', 'a moon badge', 'a star badge'], lead: 'Inspect the security sketch', clue: 'The masked culprit wore' },
-    { name: 'ribbon', values: ['a red ribbon', 'a blue ribbon', 'a green ribbon'], lead: 'Examine the torn ribbon', clue: 'A witness saw the culprit wearing' },
-    { name: 'invitation', values: ['a gold invitation', 'a silver invitation', 'a copper invitation'], lead: 'Check the entry register', clue: 'The culprit used' }
+    { name: 'Abzeichen', values: ['ein Sonnenabzeichen', 'ein Mondabzeichen', 'ein Sternabzeichen'], lead: 'Die Sicherheitsskizze untersuchen', clue: 'Der maskierte Täter trug' },
+    { name: 'Band', values: ['ein rotes Band', 'ein blaues Band', 'ein grünes Band'], lead: 'Das zerrissene Band untersuchen', clue: 'Ein Zeuge sah den Täter mit' },
+    { name: 'Einladung', values: ['eine goldene Einladung', 'eine silberne Einladung', 'eine kupferfarbene Einladung'], lead: 'Das Gästeregister prüfen', clue: 'Der Täter benutzte' }
   ];
   let game;
   let controller;
@@ -22,7 +22,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
   }
 
   function roster() {
-    return `<details class="mm-roster"><summary>Guest register</summary><p>These are the identifiers recorded for each guest. Compare all three pieces of evidence.</p>${game.names.map((name, index) => `<div><strong>${escapeHtml(name)}</strong><span>${game.identifiers[index].map((value, axis) => traits[axis].values[value]).join(' · ')}</span></div>`).join('')}</details>`;
+    return `<details class="mm-roster"><summary>Gästeregister</summary><p>Hier sind die Merkmale aller Gäste verzeichnet. Vergleicht alle drei Beweisstücke.</p>${game.names.map((name, index) => `<div><strong>${escapeHtml(name)}</strong><span>${game.identifiers[index].map((value, axis) => traits[axis].values[value]).join(' · ')}</span></div>`).join('')}</details>`;
   }
 
   function evidence() {
@@ -39,104 +39,104 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
     let content;
     switch (game.phase) {
       case 'setup':
-        content = `${heading('A new case', 'Set the scene.', 'Choose a location. Each player will enter their name privately when the phone reaches them.')}
-          <label class="sf-vote-label" for="mm-setting">Location</label>
-          <input class="sf-name-input mm-setting" id="mm-setting" maxlength="80" autocomplete="off" value="${escapeHtml(game.setting)}" placeholder="e.g. A snowed-in hotel" aria-describedby="mm-setting-note">
-          <p class="sf-note" id="mm-setting-note">The location is sent to Gemini, so don't include private information.</p>
+        content = `${heading('Ein neuer Fall', 'Legt den Schauplatz fest.', 'Wählt einen Ort. Wenn das Handy bei ihnen ist, gibt jede Person ihren Namen unbeobachtet ein.')}
+          <label class="sf-vote-label" for="mm-setting">Schauplatz</label>
+          <input class="sf-name-input mm-setting" id="mm-setting" maxlength="80" autocomplete="off" value="${escapeHtml(game.setting)}" placeholder="z. B. ein eingeschneites Hotel" aria-describedby="mm-setting-note">
+          <p class="sf-note" id="mm-setting-note">Der Schauplatz wird an Gemini gesendet. Gib keine privaten Informationen ein.</p>
           <p class="mm-error" role="status" aria-live="polite">${escapeHtml(game.error || '')}</p>
-          <div class="sf-actions">${button('generate', 'Create the mystery')}</div>`;
+          <div class="sf-actions">${button('generate', 'Kriminalfall erstellen')}</div>`;
         break;
       case 'loading':
-        content = `${heading('Preparing your case', 'The plot thickens.', 'We are creating your characters and setting. This may take a moment.')}
-          <p class="mm-loading" role="status">Creating the mystery...</p><div class="sf-actions">${button('cancel', 'Cancel', true)}</div>`;
+        content = `${heading('Fall wird vorbereitet', 'Die Handlung verdichtet sich.', 'Wir erstellen eure Figuren und den Schauplatz. Das kann einen Moment dauern.')}
+          <p class="mm-loading" role="status">Der Kriminalfall wird erstellt …</p><div class="sf-actions">${button('cancel', 'Abbrechen', true)}</div>`;
         break;
       case 'intro':
-        content = `${heading('Murder Mystery', game.story.title, `${game.story.victim} has been found murdered in a secluded spot. The culprit wore a disguise; three records captured different identifying details.`)}
-          ${panel('Location', game.setting)}
-          ${panel('The scene', game.story.atmosphere)}
-          ${panel('How to play', 'Introduce your characters and discuss. Innocent guests must not invent case facts, but may keep secrets or refuse to answer. The murderer may lie. The guest register and official evidence are always reliable; character flavor is not evidence. Guest identifiers were checked and could not be exchanged.')}
-          <div class="sf-actions">${button('begin-roles', 'Pass out the roles')}</div>`;
+        content = `${heading('Kriminalfall', game.story.title, `${game.story.victim} wurde an einem abgelegenen Ort ermordet aufgefunden. Der Täter war verkleidet; drei Aufzeichnungen hielten verschiedene Erkennungsmerkmale fest.`)}
+          ${panel('Schauplatz', game.setting)}
+          ${panel('Tatort', game.story.atmosphere)}
+          ${panel('Spielablauf', 'Stellt eure Figuren vor und diskutiert. Unschuldige Gäste dürfen keine Fakten zum Fall erfinden, aber Geheimnisse bewahren oder Antworten verweigern. Der Mörder darf lügen. Gästeregister und offizielle Beweise sind immer zuverlässig; Hintergrundgeschichten sind keine Beweise. Die Merkmale der Gäste wurden geprüft und sind eindeutig.')}
+          <div class="sf-actions">${button('begin-roles', 'Rollen verteilen')}</div>`;
         break;
       case 'role-pass':
       case 'role-reveal': {
         const player = game.player;
         const character = game.story.characters[player];
         const murderer = player === game.murderer;
-        content = `<div class="sf-role-content"><div class="player-pill">${escapeHtml(game.names[player] || `Player ${player + 1}`)} only</div><h1>Your eyes only.</h1><p>Enter your name, then tap the card and read your character details privately.</p>
-          <label class="sf-name-label" for="mm-player-name">Your name</label>
-          <input class="sf-name-input" id="mm-player-name" maxlength="24" autocomplete="off" value="${escapeHtml(game.names[player])}" placeholder="Enter your name" aria-describedby="mm-name-error">
+        content = `<div class="sf-role-content"><div class="player-pill">Nur ${escapeHtml(game.names[player] || `Spieler ${player + 1}`)}</div><h1>Nur für dich.</h1><p>Gib deinen Namen ein, tippe auf die Karte und lies deine Figurendetails ungestört.</p>
+          <label class="sf-name-label" for="mm-player-name">Dein Name</label>
+          <input class="sf-name-input" id="mm-player-name" maxlength="24" autocomplete="off" value="${escapeHtml(game.names[player])}" placeholder="Namen eingeben" aria-describedby="mm-name-error">
           <p class="sf-name-error" id="mm-name-error" role="status" aria-live="polite"></p>
-          ${flipCard({ action: 'mm-role-flip', label: 'Your role', text: murderer ? 'The murderer' : 'Innocent', hint: murderer ? 'Blend in. You may lie.' : 'Find the murderer. You may keep secrets.', extraClass: 'sf-role-flip' })}
+          ${flipCard({ action: 'mm-role-flip', label: 'Deine Rolle', text: murderer ? 'Der Mörder' : 'Unschuldig', hint: murderer ? 'Tarn dich. Du darfst lügen.' : 'Findet den Mörder. Du darfst Geheimnisse bewahren.', extraClass: 'sf-role-flip' })}
           <div class="mm-dossier" hidden>
-            <div class="mm-role-summary"><span>Your role</span><strong>${murderer ? 'The murderer' : 'Innocent'}</strong><p>${murderer ? 'Blend in. You may lie.' : 'Find the murderer. You may keep secrets, but do not invent facts.'}</p></div>
-            <section class="mm-dossier-section" aria-label="Your character">
-              <h2>1. Who you are</h2>
-              ${panel('Your character', `${character.occupation}. ${character.relationship}`)}
-              ${panel('Reason for tension with the victim', character.motive)}
-              ${panel('Your secret', character.secret)}
+            <div class="mm-role-summary"><span>Deine Rolle</span><strong>${murderer ? 'Der Mörder' : 'Unschuldig'}</strong><p>${murderer ? 'Tarn dich. Du darfst lügen.' : 'Findet den Mörder. Du darfst Geheimnisse bewahren, aber keine Fakten erfinden.'}</p></div>
+            <section class="mm-dossier-section" aria-label="Deine Figur">
+              <h2>1. Wer du bist</h2>
+              ${panel('Deine Figur', `${character.occupation}. ${character.relationship}`)}
+              ${panel('Grund für die Spannung mit dem Opfer', character.motive)}
+              ${panel('Dein Geheimnis', character.secret)}
             </section>
-            <section class="mm-dossier-section" aria-label="Your information">
-              <h2>2. What you know</h2>
-              ${panel(murderer ? 'Your cover story' : 'Your whereabouts', murderer ? `You were at the secluded spot. You could claim you were ${game.alibis[player]}.` : `At the time of the murder, you were ${game.alibis[player]}.`)}
-              ${panel('Your private witness clue', game.privateClues[player])}
-              ${panel('Your identifiers in the guest register', game.identifiers[player].map((value, axis) => traits[axis].values[value]).join(' · '))}
+            <section class="mm-dossier-section" aria-label="Deine Informationen">
+              <h2>2. Was du weißt</h2>
+              ${panel(murderer ? 'Deine Ausrede' : 'Dein Aufenthaltsort', murderer ? `Du warst am abgelegenen Ort. Du könntest behaupten, du seist ${game.alibis[player]}.` : `Zum Zeitpunkt des Mordes warst du ${game.alibis[player]}.`)}
+              ${panel('Dein geheimer Zeugenhinweis', game.privateClues[player])}
+              ${panel('Deine Merkmale im Gästeregister', game.identifiers[player].map((value, axis) => traits[axis].values[value]).join(' · '))}
             </section>
-            <section class="mm-dossier-section" aria-label="Your objective">
-              <h2>3. What to do</h2>
-              ${panel('Your objective', murderer ? 'You committed the murder in disguise. Your badge, ribbon and invitation were recorded separately. Use your cover story or invent another, and try to avoid the most votes.' : 'Share your character and decide what to reveal. Your witness clue is true. Use the official evidence and guest register to find the murderer.')}
+            <section class="mm-dossier-section" aria-label="Dein Ziel">
+              <h2>3. Deine Aufgabe</h2>
+              ${panel('Dein Ziel', murderer ? 'Du hast den Mord verkleidet begangen. Dein Abzeichen, Band und deine Einladung wurden separat erfasst. Nutze deine Ausrede oder erfinde eine andere und versuche, die meisten Stimmen zu vermeiden.' : 'Erzähle von deiner Figur und entscheide, was du preisgibst. Dein Zeugenhinweis stimmt. Nutzt die offiziellen Beweise und das Gästeregister, um den Mörder zu finden.')}
             </section>
-            <div class="sf-actions">${button('role-hide', 'Hide and pass the phone')}</div>
+            <div class="sf-actions">${button('role-hide', 'Verbergen und Handy weitergeben')}</div>
           </div></div>`;
         break;
       }
       case 'discussion':
-        content = `${heading('First impressions', 'Introduce yourselves.', 'Everyone introduces their character and gives their account. The murderer may lie. Innocent guests may keep secrets or decline to answer.')}
-          ${roster()}<div class="sf-actions">${button('investigate', 'Begin the investigation')}</div>`;
+        content = `${heading('Erste Eindrücke', 'Stellt euch vor.', 'Jeder stellt seine Figur vor und erzählt, was er erlebt hat. Der Mörder darf lügen. Unschuldige Gäste dürfen Geheimnisse bewahren oder nicht antworten.')}
+          ${roster()}<div class="sf-actions">${button('investigate', 'Ermittlung beginnen')}</div>`;
         break;
       case 'leads':
-        content = `${heading(`Investigation · round ${game.clues.length + 1} of 3`, 'Choose a lead.', 'Decide together which record to investigate. Every lead reveals one reliable identifier; all three will be available by the vote.')}
+        content = `${heading(`Ermittlung · Runde ${game.clues.length + 1} von 3`, 'Wählt eine Spur.', 'Entscheidet gemeinsam, welche Aufzeichnung ihr untersucht. Jede Spur enthüllt ein zuverlässiges Merkmal; vor der Abstimmung kennt ihr alle drei.')}
           ${evidence()}${roster()}<div class="sf-choices">${traits.map((trait, axis) => game.clues.includes(axis) ? '' : `<button class="sf-choice" data-action="mm-lead" data-value="${axis}">${escapeHtml(trait.lead)}</button>`).join('')}</div>`;
         break;
       case 'clue': {
         const axis = game.clues[game.clues.length - 1];
-        content = `${heading(`Evidence · round ${game.clues.length}`, 'A new discovery.', 'Read this aloud, then decide who should face the spotlight.')}
-          ${panel('The scene', game.story.scenes[(game.clues.length - 1) * 3 + axis])}${evidence()}${roster()}
-          <label class="sf-vote-label" for="mm-spotlight">Put a player in the spotlight</label>
-          <select class="sf-votes" id="mm-spotlight"><option value="" selected disabled>Choose together</option>${game.names.map((name, index) => `<option value="${index}">${escapeHtml(name)}</option>`).join('')}</select>
-          <div class="sf-actions">${button('spotlight', 'Start the spotlight', false, true)}</div>`;
+        content = `${heading(`Beweise · Runde ${game.clues.length}`, 'Eine neue Entdeckung.', 'Lest den Hinweis laut vor und entscheidet dann, wer ins Kreuzverhör kommt.')}
+          ${panel('Tatort', game.story.scenes[(game.clues.length - 1) * 3 + axis])}${evidence()}${roster()}
+          <label class="sf-vote-label" for="mm-spotlight">Wer kommt ins Kreuzverhör?</label>
+          <select class="sf-votes" id="mm-spotlight"><option value="" selected disabled>Gemeinsam auswählen</option>${game.names.map((name, index) => `<option value="${index}">${escapeHtml(name)}</option>`).join('')}</select>
+          <div class="sf-actions">${button('spotlight', 'Kreuzverhör starten', false, true)}</div>`;
         break;
       }
       case 'spotlight':
-        content = `${heading('One minute', `${game.names[game.spotlight]} is in the spotlight.`, 'Ask them anything. They may keep secrets or decline to answer. Continue when your discussion is finished.')}
+        content = `${heading('Eine Minute', `${game.names[game.spotlight]} steht im Kreuzverhör.`, 'Fragt, was ihr wollt. Die Person darf Geheimnisse bewahren oder nicht antworten. Macht weiter, wenn eure Diskussion beendet ist.')}
           <div class="mm-clock" aria-live="off"></div>${evidence()}${roster()}
-          <div class="sf-actions">${button('next-round', game.clues.length === 3 ? 'Go to the vote' : 'Choose the next lead')}</div>`;
+          <div class="sf-actions">${button('next-round', game.clues.length === 3 ? 'Zur Abstimmung' : 'Nächste Spur wählen')}</div>`;
         break;
       case 'vote-pass':
-        content = `${heading('Private vote', `Pass to ${game.names[game.player]}.`, 'Pass the phone face down. Only this player should see the next screen.')}
-          <div class="sf-private-card"><span>PRIVATE HANDOFF</span><strong>Who did it?</strong><p>Keep your vote secret.</p></div>
-          <div class="sf-actions">${button('vote-reveal', 'I am ready')}</div>`;
+        content = `${heading('Geheime Abstimmung', 'Weiter an ' + game.names[game.player] + '.', 'Gebt das Handy mit dem Bildschirm nach unten weiter. Nur diese Person darf den nächsten Bildschirm sehen.')}
+          <div class="sf-private-card"><span>GEHEIME ÜBERGABE</span><strong>Wer war es?</strong><p>Halt deine Stimme geheim.</p></div>
+          <div class="sf-actions">${button('vote-reveal', 'Ich bin bereit')}</div>`;
         break;
       case 'vote':
-        content = `${heading(`${game.names[game.player]} only`, 'Make your accusation.', 'Choose one player. Your vote stays private.')}
+        content = `${heading(`Nur ${game.names[game.player]}`, 'Beschuldige jemanden.', 'Wähle eine Person. Deine Stimme bleibt geheim.')}
           <div class="sf-choices">${game.names.map((name, index) => `<button class="sf-choice" data-action="mm-vote-choice" data-value="${index}" aria-pressed="false">${escapeHtml(name)}</button>`).join('')}</div>
-          <div class="sf-actions">${button('vote-confirm', 'Confirm and hide vote', false, true)}</div>`;
+          <div class="sf-actions">${button('vote-confirm', 'Bestätigen und Stimme verbergen', false, true)}</div>`;
         break;
       case 'end': {
         const totals = game.names.map((_, index) => game.votes.filter(vote => vote === index).length);
         const maximum = Math.max(...totals);
         const leaders = totals.map((total, index) => total === maximum ? index : -1).filter(index => index !== -1);
         const caught = leaders.length === 1 && leaders[0] === game.murderer;
-        content = `${heading('Case closed', caught ? 'The investigators win.' : 'The murderer escapes.', `${game.names[game.murderer]} was the murderer. ${leaders.length > 1 ? 'The vote was tied.' : `${game.names[leaders[0]]} received the most votes.`}`)}
-          ${panel('What happened', `${game.names[game.murderer]} murdered ${game.story.victim} while disguised. Three records captured the culprit's badge, ribbon and invitation. Only their combination matches all the evidence in the guest register.`)}
-          ${evidence()}${roster()}<div class="sf-section-title">The votes</div><div class="sf-role-list">${game.names.map((name, index) => `<div><span>${escapeHtml(name)}</span><strong>${totals[index]}</strong></div>`).join('')}</div>
-          <div class="sf-actions">${button('restart', 'Create another mystery')}${button('exit', 'Back to games', true)}</div>`;
+        content = `${heading('Fall abgeschlossen', caught ? 'Die Ermittler gewinnen.' : 'Der Mörder entkommt.', `${game.names[game.murderer]} war der Mörder. ${leaders.length > 1 ? 'Die Abstimmung endete unentschieden.' : `${game.names[leaders[0]]} erhielt die meisten Stimmen.`}`)}
+          ${panel('Was geschah', `${game.names[game.murderer]} ermordete ${game.story.victim} in Verkleidung. Drei Aufzeichnungen hielten Abzeichen, Band und Einladung des Täters fest. Nur diese Kombination passt zu allen Merkmalen im Gästeregister.`)}
+          ${evidence()}${roster()}<div class="sf-section-title">Die Stimmen</div><div class="sf-role-list">${game.names.map((name, index) => `<div><span>${escapeHtml(name)}</span><strong>${totals[index]}</strong></div>`).join('')}</div>
+          <div class="sf-actions">${button('restart', 'Neuen Kriminalfall erstellen')}${button('exit', 'Zurück zu den Spielen', true)}</div>`;
         break;
       }
       default:
         throw new Error(`Unknown mystery phase: ${game.phase}`);
     }
 
-    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-mystery">${topbar('MURDER MYSTERY', 'mm-exit')}${content}</div></main>`;
+    app.innerHTML = `<main class="app-shell"><div class="screen sf-screen theme-mystery">${topbar('KRIMINALFALL', 'mm-exit')}${content}</div></main>`;
     const spotlight = app.querySelector('#mm-spotlight');
     if (spotlight) spotlight.addEventListener('change', () => {
       app.querySelector('[data-action="mm-spotlight"]').disabled = spotlight.value === '';
@@ -146,7 +146,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
       const update = () => {
         if (!clock.isConnected) return;
         const seconds = Math.max(0, Math.ceil((game.deadline - Date.now()) / 1000));
-        clock.textContent = seconds ? `0:${String(seconds).padStart(2, '0')}` : 'Time is up';
+        clock.textContent = seconds ? `0:${String(seconds).padStart(2, '0')}` : 'Zeit abgelaufen';
         if (!seconds) finishTimer();
       };
       update();
@@ -155,7 +155,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
   }
 
   function start(count, setting = '') {
-    if (!Number.isInteger(count) || count < 4 || count > 10) throw new Error('Murder Mystery requires 4 to 10 players.');
+    if (!Number.isInteger(count) || count < 4 || count > 10) throw new Error('Das Krimispiel erfordert 4 bis 10 Spieler.');
     finishTimer();
     clearTimeout(closeTimer);
     game = { phase: 'setup', count, names: Array(count).fill(''), setting, error: '', player: 0, clues: [], votes: [], selected: null };
@@ -165,7 +165,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
   async function generate() {
     game.setting = app.querySelector('#mm-setting').value.trim();
     if (!game.setting || game.setting.length > 80 || /[\u0000-\u001f\u007f]/.test(game.setting)) {
-      game.error = 'Enter a location of up to 80 characters.';
+      game.error = 'Gib einen Schauplatz mit höchstens 80 Zeichen ein.';
       render();
       return;
     }
@@ -182,7 +182,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
         signal: request.signal
       });
       const story = await response.json();
-      if (!response.ok) throw new Error(story.error || 'Could not create the mystery.');
+      if (!response.ok) throw new Error(story.error || 'Der Kriminalfall konnte nicht erstellt werden.');
       if (request.signal.aborted) return;
       game.story = story;
       const combinations = [];
@@ -202,21 +202,21 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
       }
       game.identifiers = selected;
       game.murderer = selected.indexOf(culprit);
-      const locations = ['away from the other guests', 'near the main gathering', 'on the other side of the venue', 'near the edge of the gathering'];
+      const locations = ['abseits von den anderen Gästen', 'in der Nähe der Hauptgesellschaft', 'am anderen Ende des Schauplatzes', 'am Rand der Gesellschaft'];
       game.alibis = game.names.map(() => locations[Math.floor(Math.random() * locations.length)]);
       game.privateClues = game.names.map((_, player) => {
         const axis = player % traits.length;
         const actual = game.identifiers[game.murderer][axis];
         const excluded = (actual + 1 + Math.floor(Math.random() * 2)) % 3;
         return player === game.murderer
-          ? `You know your disguise did not include ${traits[axis].values[excluded]}.`
-          : `You noticed that the disguised culprit did not have ${traits[axis].values[excluded]}.`;
+          ? `Du weißt, dass deine Verkleidung ${traits[axis].values[excluded]} nicht enthielt.`
+          : `Dir ist aufgefallen, dass der verkleidete Täter ${traits[axis].values[excluded]} nicht hatte.`;
       });
       game.phase = 'intro';
       render();
     } catch (error) {
       if (request.signal.aborted) return;
-      game.error = error instanceof SyntaxError ? 'Mystery generation requires the Vercel server. Try again.' : error.message || 'Could not create the mystery. Try again.';
+      game.error = error instanceof SyntaxError ? 'Zum Erstellen des Kriminalfalls wird ein Vercel-Server benötigt. Bitte versuche es erneut.' : error instanceof TypeError ? 'Die Verbindung ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.' : error.message || 'Der Kriminalfall konnte nicht erstellt werden. Bitte versuche es erneut.';
       game.phase = 'setup';
       render();
     }
@@ -224,7 +224,7 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
 
   function handle(action, element) {
     if (action === 'mm-exit' || action === 'mm-cancel') {
-      if (game.phase !== 'setup' && game.phase !== 'loading' && game.phase !== 'end' && !window.confirm('End this mystery and return to the menu?')) return;
+      if (game.phase !== 'setup' && game.phase !== 'loading' && game.phase !== 'end' && !window.confirm('Kriminalfall beenden und zum Menü zurückkehren?')) return;
       if (controller) controller.abort();
       clearTimeout(closeTimer);
       finishTimer();
@@ -240,27 +240,27 @@ function createMysteryUI({ app, topbar, flipCard, setFlipVisibility, escapeHtml,
         const error = app.querySelector('#mm-name-error');
         const name = input.value.trim();
         if (!name || name.length > 24 || /[\u0000-\u001f\u007f]/.test(name)) {
-          error.textContent = 'Enter a name of up to 24 characters.';
+          error.textContent = 'Gib einen Namen mit höchstens 24 Zeichen ein.';
           input.focus();
           return;
         }
         if (game.names.some((existing, player) => player !== game.player && existing.toLowerCase() === name.toLowerCase())) {
-          error.textContent = 'That name is already taken. Choose a different name.';
+          error.textContent = 'Dieser Name ist bereits vergeben. Wähle einen anderen.';
           input.focus();
           return;
         }
         game.names[game.player] = name;
-        app.querySelector('.sf-role-content .player-pill').textContent = `${name} only`;
+        app.querySelector('.sf-role-content .player-pill').textContent = `Nur ${name}`;
         input.disabled = true;
         error.textContent = '';
         game.phase = 'role-reveal';
-        setFlipVisibility(element, true, `Hide your role card. Your role: ${game.player === game.murderer ? 'the murderer' : 'innocent'}.`);
+        setFlipVisibility(element, true, `Rollenkarte verbergen. Deine Rolle: ${game.player === game.murderer ? 'Mörder' : 'unschuldig'}.`);
         app.querySelector('.mm-dossier').hidden = false;
       } else if (game.phase === 'role-reveal') {
         game.phase = 'role-closing';
         app.querySelector('.mm-dossier').hidden = true;
         const card = app.querySelector('[data-action="mm-role-flip"]');
-        setFlipVisibility(card, false, 'Card closing');
+        setFlipVisibility(card, false, 'Karte wird geschlossen');
         card.disabled = true;
         closeTimer = setTimeout(() => {
           game.player++;
