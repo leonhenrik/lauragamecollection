@@ -43,3 +43,30 @@ test('default Fascist team follows the player count until customized', () => {
   context.setPlayers(9);
   assert.equal(context.secretFascistsCount(), 1);
 });
+
+test('Undercover role assignment gives each player the same odds with one hidden role', () => {
+  const source = fs.readFileSync(require.resolve('../app.js'), 'utf8');
+  const start = source.indexOf('function shuffle(');
+  const end = source.indexOf('const artworkPaths', start);
+  const context = { Math: Object.create(Math) };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, end), context);
+
+  const roleCounts = Array(4).fill(0);
+  const ranges = [4, 3, 2];
+  for (let first = 0; first < 4; first++) {
+    for (let second = 0; second < 3; second++) {
+      for (let third = 0; third < 2; third++) {
+        const choices = [first, second, third];
+        let choiceIndex = 0;
+        context.Math.random = () => (choices[choiceIndex] + 0.5) / ranges[choiceIndex++];
+        const roles = context.assignRoles(4, 1, 'common', 'different');
+        roles.forEach((role, player) => {
+          if (role.odd) roleCounts[player]++;
+        });
+      }
+    }
+  }
+
+  assert.deepEqual(roleCounts, [6, 6, 6, 6]);
+});

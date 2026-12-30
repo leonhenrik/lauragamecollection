@@ -140,6 +140,7 @@ test('generated category is selected and its entries are used for Spy', async ()
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function randomItem('), source.indexOf('function shuffle(')), context);
+  vm.runInContext(source.slice(source.indexOf('function shuffle('), source.indexOf('const artworkPaths')), context);
   vm.runInContext(functions, context);
   context.addCategory();
   await handlers.submit({ preventDefault() {} });

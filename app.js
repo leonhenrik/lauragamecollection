@@ -65,6 +65,10 @@ function shuffle(items) {
   return shuffled;
 }
 
+function assignRoles(playerCount, oddCount, word, oddWord) {
+  return shuffle(Array.from({ length: playerCount }, (_, i) => ({ odd: i < oddCount, word: i < oddCount ? oddWord : word })));
+}
+
 const artworkPaths = {
   star: '<path d="M50 8 L58 38 L88 22 L68 48 L96 55 L65 60 L78 88 L51 69 L38 94 L39 63 L10 70 L32 52 L9 39 L39 42 Z" fill="currentColor"/>',
   sparkle: '<path d="M50 6 C53 32 68 47 94 50 C68 53 53 68 50 94 C47 68 32 53 6 50 C32 47 47 32 50 6 Z" fill="currentColor"/>',
@@ -593,11 +597,7 @@ function startGame() {
     oddWord = pair[1 - side];
   }
   const count = settings[games[state.game].countKey];
-  state.roles = Array.from({ length: settings.players }, (_, i) => ({ odd: i < count, word: i < count ? oddWord : word }));
-  for (let i = state.roles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [state.roles[i], state.roles[j]] = [state.roles[j], state.roles[i]];
-  }
+  state.roles = assignRoles(settings.players, count, word, oddWord);
   state.player = 0;
   state.dealPhase = 'ready';
   state.finalHandoff = false;
