@@ -1159,7 +1159,7 @@ const undercoverPairs = [
   ['Kreuzfahrt', 'Seniorenheim'],
   ['Therapie', 'Beichte'],
   ['Jobbewerbung', 'Heiratsantrag'],
-  ['Black Lives Matter', 'Fridays for Future']
+  ['Black Lives Matter', 'Fridays for Future'],
   ['WG-Casting', 'Adoption'],
   ['Fremdgehen', 'Steuerhinterziehung'],
   ['Flüchtlingslager', 'Campingplatz'],
@@ -1168,4 +1168,77 @@ const undercoverPairs = [
   ['Organspende', 'Gebrauchtwagenverkauf'],
   ['Überraschungsparty', 'Polizeirazzia'],
   ['Schulabschluss', 'Gefängnisentlassung'],
+
+  // Politik, Gesellschaft und öffentliche Personen
+  ['Olaf Scholz', 'Christian Lindner'],
+  ['Friedrich Merz', 'Markus Söder'],
+  ['Robert Habeck', 'Karl Lauterbach'],
+  ['Elon Musk', 'Jeff Bezos'],
+  ['AfD-Parteitag', 'Dorfparty'],
+  ['Bundestag', 'DSDS-Jury'],
+  ['Wahlkampf', 'Tupperparty'],
+  ['Politiker', 'Gebrauchtwagenhändler'],
+  ['Lobbyist', 'Influencer'],
+  ['Wahlplakat', 'Fahndungsfoto'],
+  ['Pressekonferenz', 'Beichte'],
+
+  // Berufe und unangenehme Menschen
+  ['Unternehmensberater', 'Wahrsager'],
+  ['Immobilienmakler', 'Heiratsschwindler'],
+  ['Callcenter-Mitarbeiter', 'Inder'],
+  ['Notar', 'Standesbeamter'],
+  ['Chirurg', 'Metzger'],
+  ['Therapeut', 'Exorzist'],
+  ['Ergo Vetreter', 'Bettler'],
+  ['Startup-Gründer', 'Arbeitsloser'],
+
+  // Dating, Beziehungen und Sexualität
+  ['Tinder-Date', 'Vorstellungsgespräch'],
+  ['Beziehungsstatus', 'Schufa-Auskunft'],
+  ['Heiratsantrag', 'Festnahme'],
+  ['Erstes Mal', 'Erster Arbeitstag'],
+  ['Beziehungspause', 'Stromausfall'],
+  ['Schlussmachen', 'Kündigung'],
+
+  // Deutsche Kultur und Klischees
+  ['Ballermann', 'Bundestag'],
+  ['Zartmann', 'Mark Forster']
+  ['Stammtisch', 'Bundestag'],
+  ['Biergarten', 'Wartezimmer'],
+  ['ZDF-Fernsehgarten', 'Tomorrowland'],
+  ['Wacken', 'Seniorenausflug'],
+  ['Faschingsclown', 'Corona-Patient'],
+  ['Weihnachtsmarkt', 'Schwarzmarkt'],
+  ['Deutsche Bahn', 'Flugzeugabsturz'],
+
+
+  ['Nacktfoto', 'Passbild'],
+  ['Handyverlust', 'Gedächtnisverlust'],
+  ['Akku leer', 'Depression'],
+  ['Kontoauszug', 'Todesurteil'],
+  ['Öffentliche Toilette', 'Tatort'],
+  ['Nachbarschaftsstreit', 'Bürgerkrieg'],
+  ['Mietvertrag', 'Sklavenvertrag'],
+  ['Umzug', 'Flucht'],
+  ['Kellerparty', 'Geiselnahme'],
+
+
+  // Filme, Serien und Internetkultur
+  
+  ['Taube', 'Drohne'],
+  ['Marder', 'Automechaniker'],
+  ['Mücke', 'Steuerprüfer'],
+  ['Schnecke', 'Deutsche Bahn'],
+
+  // Absurde Kombinationen und schwarzer Humor
+  ['Kreuzfahrt', 'Flüchtlingsboot'],
+  ['Flitterwochen', 'Zeugenschutzprogramm'],
+  ['Casting', 'Hinrichtung'],
+  ['Überraschungsbesuch', 'Hausdurchsuchung'],
+  ['Junggesellenabschied', 'Trauerfeier'],
+  ['Kindergeburtstag', 'Betriebsfeier'],
+  ['Escape Room', 'Entzugsklinik'],
+  ['Kreuzworträtsel', 'Polizeiverhör'],
+
+
 ];
