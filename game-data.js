@@ -1202,7 +1202,7 @@ const undercoverPairs = [
 
   // Deutsche Kultur und Klischees
   ['Ballermann', 'Bundestag'],
-  ['Zartmann', 'Mark Forster']
+  ['Zartmann', 'Mark Forster'],
   ['Stammtisch', 'Bundestag'],
   ['Biergarten', 'Wartezimmer'],
   ['ZDF-Fernsehgarten', 'Tomorrowland'],
